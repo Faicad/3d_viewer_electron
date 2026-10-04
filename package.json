@@ -26,7 +26,7 @@
     "release": "standard-version",
     "release:minor": "standard-version --release-as minor",
     "release:major": "standard-version --release-as major",
-    "postinstall": "node scripts/ensure-electron-binary.mjs && electron-builder install-app-deps && node scripts/copy-draco-wasm.mjs && node scripts/copy-ifc-wasm.mjs && node scripts/copy-faijs-wasm.mjs",
+    "postinstall": "node scripts/ensure-electron-binary.mjs && electron-builder install-app-deps && node scripts/copy-draco-wasm.mjs && node scripts/copy-ifc-wasm.mjs",
     "build:win": "electron-vite build && electron-builder --win",
     "build:win:cn": "node scripts/build-edition.mjs --cn",
     "build:win:release": "pnpm run build:win && pnpm run build:win:cn",
@@ -42,10 +42,10 @@
     "ci": "node scripts/local-ci.mjs"
   },
   "dependencies": {
-    "@faicad/faijs": "file:C:/my/Faicad/faijs/packages/core",
-    "@faicad/faijs-draw": "file:C:/my/Faicad/faijs/packages/draw",
-    "@faicad/faijs-sketch": "file:C:/my/Faicad/faijs/packages/sketch",
-    "@faicad/faijs-viewer": "file:C:/my/Faicad/faijs/packages/faijs-viewer",
+    "@faicad/faijs": "^0.29.3",
+    "@faicad/faijs-extra": "^0.29.3",
+    "@faicad/faijs-sketch": "^0.29.3",
+    "@faicad/faijs-viewer": "^0.29.3",
     "@linkiez/dxf-renew": "^7.4.5",
     "@needle-tools/three-animation-pointer": "^1.0.7",
     "@radix-ui/react-avatar": "^1.1.11",
@@ -131,7 +131,13 @@
     },
     "files": [
       "out/**/*",
-      "resources/**/*"
+      "resources/**/*",
+      "!out/renderer/assets/occt-wasm-*.wasm",
+      "!out/renderer/assets/manifold-*.wasm",
+      "!out/renderer/assets/planegcs-*.wasm",
+      "!node_modules/manifold-3d/**/*.wasm",
+      "!node_modules/@salusoft89/planegcs/**/*.wasm",
+      "!node_modules/occt-wasm/**/*.wasm"
     ],
     "win": {
       "executableName": "3D_Viewer",

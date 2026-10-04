@@ -71,6 +71,14 @@ export default defineConfig({
         },
       },
     ],
+    // faijs's browser worker (`worker-csg-backend` / `worker-sdf-backend` in
+    // `@faicad/faijs/browser-host`) creates `new Worker(new URL(…))` whose
+    // entry does code-splitting. Vite's default `worker.format='iife'` cannot
+    // split worker chunks, so the `.fai.zip` integration fails the production
+    // bundle with "iife is not supported for code-splitting builds". `es`
+    // workers support code-splitting and load fine in the Electron renderer
+    // (Chromium ESM workers).
+    worker: { format: 'es' },
     build: {
       outDir: path.resolve(__dirname, 'out/renderer'),
       rollupOptions: {

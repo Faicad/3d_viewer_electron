@@ -15,20 +15,20 @@ import { scadToStl } from '@/lib/scad-converter'
 import { loadIfcAsMeshes } from '@/lib/ifc-loader'
 
 /**
- * Self-hosted wasm assets for the faijs engine (the `.fai.zip` renderer path).
- * Copied to the renderer public dir by `scripts/copy-faijs-wasm.mjs`, so they
- * are served under `/wasm/fai/` in both dev and the packaged build (same
- * mechanism as occt-import-js / draco / ifc wasm). A host may override with
- * `window.__FAIJS_WASM__` (used by tests to point at local files / CDN).
+ * faijs engine wasm assets, downloaded
+ * **dynamically from the official jsDelivr CDN at runtime** (never bundled
+ * into the installer). The `.fai.zip` renderer path (`openFaiZip`)
+ * fetches each wasm on demand over HTTPS. A host may still override with
+ * `window.__FAIJS_WASM__` (tests point at local files / an alternate CDN).
  */
 export function faijsWasmUrls(): { occtUrl: string; manifoldUrl: string; brepkitUrl: string; planegcsUrl: string } {
   const overrides =
     typeof window !== 'undefined' && (window as { __FAIJS_WASM__?: { occt?: string; manifold?: string; brepkit?: string; planegcs?: string } }).__FAIJS_WASM__
   return {
-    occtUrl: overrides?.occt ?? '/wasm/fai/occt-wasm.wasm',
-    manifoldUrl: overrides?.manifold ?? '/wasm/fai/manifold.wasm',
-    brepkitUrl: overrides?.brepkit ?? '/wasm/fai/brepkit_wasm_bg.wasm',
-    planegcsUrl: overrides?.planegcs ?? '/wasm/fai/planegcs.wasm',
+    occtUrl: overrides?.occt ?? 'https://cdn.jsdelivr.net/npm/occt-wasm@3.8.4/dist/occt-wasm.wasm',
+    manifoldUrl: overrides?.manifold ?? 'https://cdn.jsdelivr.net/npm/manifold-3d@3.5.1/manifold.wasm',
+    brepkitUrl: overrides?.brepkit ?? 'https://cdn.jsdelivr.net/npm/brepkit-wasm@3.4.18/brepkit_wasm_bg.wasm',
+    planegcsUrl: overrides?.planegcs ?? 'https://cdn.jsdelivr.net/npm/@salusoft89/planegcs@1.2.0/dist/planegcs_dist/planegcs.wasm',
   }
 }
 
@@ -860,8 +860,8 @@ export async function loadFormat(
     // container embeds faijs model scripts that must be executed at runtime
     // through @faicad/faijs-viewer, which yields on-screen triangle soup
     // directly (no GLB round-trip). The engine wasm assets (including the
-    // planegcs sketch solver) are self-hosted under the renderer public
-    // `/wasm/fai/` dir.
+    // planegcs sketch solver) are downloaded at runtime from the official
+    // jsDelivr CDN via `faijsWasmUrls()` (never bundled in the installer).
     case 'fai': {
       const { updateProgress } = useModelStore.getState()
       resetYieldTimer()
@@ -874,9 +874,26 @@ export async function loadFormat(
       const result = await openFaiZip(new Uint8Array(buffer), {
         wasm: faijsWasmUrls(),
         // FreeCAD-converted containers exercise cad.sketch / cad.draw, which
-        // need the planegcs constraint solver. Browser hosts must self-host
-        // planegcs.wasm and supply its URL (Node auto-loads its own wasm).
+        // need the planegcs constraint solver. The wasm URL is served by the
+        // jsDelivr CDN (Node auto-loads its own wasm). If the URL cannot be
+        // fetched (offline CDN / network policy), the viewer degrades: models
+        // without cad.sketch still load, sketch models surface
+        // E_SKETCHC_NO_SOLVER.
         sketch: { planegcsUrl: faijsWasmUrls().planegcsUrl },
+        // Third-party faijs libraries (e.g. `import * as gears from
+        // '@faicad/faijs-gears'` inside a .fai.zip) are loaded lazily at
+        // execution time by the viewer's lib loader. Browser hosts dynamic-
+        // import each pinned library from the CDN (+esm direct links); every
+        // @faicad/* package is allowed by default (no whitelist). The version
+        // pins must track the @faicad family lockstep line (currently 0.29.3,
+        // same as @faicad/faijs-viewer) — bump them together on upgrade.
+        libs: {
+          versions: {
+            '@faicad/faijs-gears': '0.29.3',
+            '@faicad/faijs-fasteners': '0.29.3',
+            '@faicad/sheetmetal': '0.29.3',
+          },
+        },
       })
 
       if (result.error) {
