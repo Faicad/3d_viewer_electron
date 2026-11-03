@@ -9,17 +9,11 @@ importers:
   .:
     dependencies:
       '@faicad/faijs':
-        specifier: file:C:/my/Faicad/faijs/packages/core
-        version: file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)
-      '@faicad/faijs-draw':
-        specifier: file:C:/my/Faicad/faijs/packages/draw
-        version: file:../faijs/packages/draw(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))
-      '@faicad/faijs-sketch':
-        specifier: file:C:/my/Faicad/faijs/packages/sketch
-        version: file:../faijs/packages/sketch(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))
+        specifier: ^0.33.0
+        version: 0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)
       '@faicad/faijs-viewer':
-        specifier: file:C:/my/Faicad/faijs/packages/faijs-viewer
-        version: file:../faijs/packages/faijs-viewer(@faicad/faijs-draw@file:../faijs/packages/draw(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)))(@faicad/faijs-sketch@file:../faijs/packages/sketch(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)))(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))(occt-wasm@3.8.4)
+        specifier: ^0.33.0
+        version: 0.33.2(@faicad/faijs-extra@0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))(three@0.184.0))(@faicad/faijs-sketch@0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)))(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))(occt-wasm@3.8.4)(three@0.184.0)
       '@linkiez/dxf-renew':
         specifier: ^7.4.5
         version: 7.4.5
@@ -627,29 +621,30 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@faicad/faijs-draw@file:../faijs/packages/draw':
-    resolution: {directory: ../faijs/packages/draw, type: directory}
+  '@faicad/faijs-extra@0.29.3':
+    resolution: {integrity: sha512-6HMvLo2gDrGcZVtu8AwDQ4kbiG9shM4oV7MXta4JqP/rH5Mq4kQZ3NspqUVsE2SHNcJoGB7tsWubEl4tceXdKw==}
     peerDependencies:
       '@faicad/faijs': ^0.29.0
-
-  '@faicad/faijs-sketch@file:../faijs/packages/sketch':
-    resolution: {directory: ../faijs/packages/sketch, type: directory}
-    peerDependencies:
-      '@faicad/faijs': ^0.29.0
-
-  '@faicad/faijs-viewer@file:../faijs/packages/faijs-viewer':
-    resolution: {directory: ../faijs/packages/faijs-viewer, type: directory}
-    peerDependencies:
-      '@faicad/faijs': ^0.29.0
-      '@faicad/faijs-draw': ^0.29.0
-      '@faicad/faijs-sketch': ^0.29.0
-      occt-wasm: 3.8.4
-
-  '@faicad/faijs@file:../faijs/packages/core':
-    resolution: {directory: ../faijs/packages/core, type: directory}
-    peerDependencies:
-      occt-wasm: ^3.8.4
       three: ^0.162.0 || ^0.184.0
+
+  '@faicad/faijs-sketch@0.29.3':
+    resolution: {integrity: sha512-MaZB/OJst3MDI5UUupwY2r/uIg4Z9f5YNJitarfBy89RoOGh0I7zqvUfBg2hOg/snaL3g7DO6gwh2kmF/O/a6w==}
+    peerDependencies:
+      '@faicad/faijs': ^0.29.0
+
+  '@faicad/faijs-viewer@0.33.2':
+    resolution: {integrity: sha512-IUvMjqtHGodCadkSEdjzgD7m1HdDlViT6sHUgUDS809wecM8s7ljhJDhUQ/mYh2IWdpYdaPeNRzoNmKJ4FtdMg==}
+    peerDependencies:
+      '@faicad/faijs': ^0.33.0
+      '@faicad/faijs-extra': ^0.33.0
+      '@faicad/faijs-sketch': ^0.33.0
+      occt-wasm: 5.6.0
+      three: ^0.162.0 || ^0.184.0
+
+  '@faicad/faijs@0.33.2':
+    resolution: {integrity: sha512-LiTAGqaG8JJ/LuiVfvd9Gni8gTASYS5c4ZFjbaHqmAGKuq7s0mGDxFuOB3ah4tUxqlLlXan+fTsuX2sPV6SQhA==}
+    peerDependencies:
+      occt-wasm: ^5.6.0
 
   '@floating-ui/core@1.7.5':
     resolution: {integrity: sha512-1Ih4WTWyw0+lKyFMcBHGbb5U5FtuHJuujoyyr5zTaWS5EYMeT6Jb2AuDeftsCsEuchO+mM2ij5+q9crhydzLhQ==}
@@ -4820,23 +4815,26 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.2.0
 
-  '@faicad/faijs-draw@file:../faijs/packages/draw(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))':
+  '@faicad/faijs-extra@0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))(three@0.184.0)':
     dependencies:
-      '@faicad/faijs': file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)
+      '@faicad/faijs': 0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)
+      opentype.js: 1.3.5
+      three: 0.184.0
 
-  '@faicad/faijs-sketch@file:../faijs/packages/sketch(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))':
+  '@faicad/faijs-sketch@0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))':
     dependencies:
-      '@faicad/faijs': file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)
+      '@faicad/faijs': 0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)
       '@salusoft89/planegcs': 1.2.0
 
-  '@faicad/faijs-viewer@file:../faijs/packages/faijs-viewer(@faicad/faijs-draw@file:../faijs/packages/draw(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)))(@faicad/faijs-sketch@file:../faijs/packages/sketch(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)))(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))(occt-wasm@3.8.4)':
+  '@faicad/faijs-viewer@0.33.2(@faicad/faijs-extra@0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))(three@0.184.0))(@faicad/faijs-sketch@0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)))(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))(occt-wasm@3.8.4)(three@0.184.0)':
     dependencies:
-      '@faicad/faijs': file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)
-      '@faicad/faijs-draw': file:../faijs/packages/draw(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))
-      '@faicad/faijs-sketch': file:../faijs/packages/sketch(@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0))
+      '@faicad/faijs': 0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)
+      '@faicad/faijs-extra': 0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))(three@0.184.0)
+      '@faicad/faijs-sketch': 0.29.3(@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4))
       occt-wasm: 3.8.4
+      three: 0.184.0
 
-  '@faicad/faijs@file:../faijs/packages/core(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)(three@0.184.0)':
+  '@faicad/faijs@0.33.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@3.8.4)':
     dependencies:
       '@xmldom/xmldom': 0.9.10
       acorn: 8.18.0
@@ -4844,7 +4842,6 @@ snapshots:
       manifold-3d: 3.5.4(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)
       occt-wasm: 3.8.4
       opentype.js: 1.3.5
-      three: 0.184.0
     transitivePeerDependencies:
       - '@gltf-transform/core'
       - '@gltf-transform/extensions'

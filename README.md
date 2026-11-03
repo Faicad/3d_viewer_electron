@@ -230,7 +230,7 @@ npm run build:docs
 
 ## faijs Integration (`.fai.zip` Viewer)
 
-- The four `@faicad` packages (`@faicad/faijs`, `@faicad/faijs-sketch`, `@faicad/faijs-extra`, `@faicad/faijs-viewer`) are consumed strictly as **npm packages** — never as source directories. Their `version` must track the faijs monorepo lockstep line (currently `0.29.3`).
+- The two `@faicad` packages (`@faicad/faijs`, `@faicad/faijs-viewer`) are consumed strictly as **npm packages** — never as source directories. Their `version` must track the faijs monorepo lockstep line (currently `0.33.0`). The former `@faicad/faijs-sketch` and `@faicad/faijs-extra` packages have been merged into `@faicad/faijs` (2026-10-13).
 - Dynamic third-party faijs libraries are loaded at execution time: `src/renderer/engine/formatLoaders.ts` passes `libs.versions` to `openFaiZip` (e.g. `@faicad/faijs-gears`), and faijs-viewer fetches the package entry via jsDelivr `+esm`. Library versions must match the lockstep line.
 - E2E coverage: `src/test/fai-zip-loading.spec.ts` loads two fixtures (`PlatformOps.fai.zip` — built-in `cad` ops; `GearLib.fai.zip` — dynamic `@faicad/faijs-gears`) and asserts scene meshes appear with no renderer errors. Run with `pnpm exec playwright test fai-zip-loading` (requires a fresh `pnpm run build:unpacked`).
 

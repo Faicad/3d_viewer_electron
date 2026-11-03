@@ -42,10 +42,8 @@
     "ci": "node scripts/local-ci.mjs"
   },
   "dependencies": {
-    "@faicad/faijs": "^0.29.3",
-    "@faicad/faijs-extra": "^0.29.3",
-    "@faicad/faijs-sketch": "^0.29.3",
-    "@faicad/faijs-viewer": "^0.29.3",
+    "@faicad/faijs": "^0.33.0",
+    "@faicad/faijs-viewer": "^0.33.0",
     "@linkiez/dxf-renew": "^7.4.5",
     "@needle-tools/three-animation-pointer": "^1.0.7",
     "@radix-ui/react-avatar": "^1.1.11",
