@@ -3,6 +3,9 @@ import { FORMATS } from '../../scripts/format-data.mjs'
 import { NAV, SIDEBAR } from '../../scripts/translations.mjs'
 
 const DOCKER = !!process.env.DOCKER_BUILD
+// 部署子路径：Docker 构建时由 DOCS_BASE 指定（如 /docs/viewer/），默认根路径
+const DOCS_BASE = DOCKER ? (process.env.DOCS_BASE || '/') : '/3d_viewer_electron/'
+const SITE_ORIGIN = DOCKER ? 'https://faicad.cn' : 'https://faicad.github.io'
 const ROOT_LOCALE = DOCKER ? 'zh' : 'en'
 
 const LANG_LABELS = {
@@ -162,7 +165,7 @@ function sidebar(lang) {
 const defaultUI = UI_LABELS[ROOT_LOCALE] || UI_LABELS.en
 
 export default defineConfig({
-  base: DOCKER ? '/' : '/3d_viewer_electron/',
+  base: DOCS_BASE,
   title: 'Faicad 3D Viewer',
   description: DOCKER
     ? '跨平台 3D 模型文件查看器 — 支持 STL/GLB/STEP 等 27+ 种 3D 文件格式'
@@ -176,9 +179,9 @@ export default defineConfig({
     ['meta', { property: 'og:title', content: 'Faicad 3D Viewer' }],
     ['meta', { property: 'og:description', content: DOCKER ? '跨平台 3D 模型文件查看器，支持 STL/GLB/STEP 等 27+ 种 3D 文件格式' : 'Cross-platform 3D model file viewer supporting 27+ formats including STL, GLB, STEP, OBJ, FBX' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:url', content: DOCKER ? 'https://faicad.cn/' : 'https://faicad.github.io/3d_viewer_electron/' }],
+    ['meta', { property: 'og:url', content: SITE_ORIGIN + DOCS_BASE }],
     ['meta', { name: 'robots', content: 'index, follow' }],
-    ['link', { rel: 'canonical', href: DOCKER ? 'https://faicad.cn/' : 'https://faicad.github.io/3d_viewer_electron/' }],
+    ['link', { rel: 'canonical', href: SITE_ORIGIN + DOCS_BASE }],
     ...(DOCKER ? [['style', {}, '.VPNavBarTranslations { display: none !important; }']] : []),
     ['style', {}, '.VPHero .name { white-space: nowrap !important; font-size: clamp(28px, 4.5vw, 48px) !important; } .VPHero .tagline { font-size: clamp(14px, 2.2vw, 20px) !important; }'],
   ],
@@ -187,7 +190,7 @@ export default defineConfig({
   cleanUrls: true,
 
   sitemap: {
-    hostname: DOCKER ? 'https://faicad.cn/' : 'https://faicad.github.io/3d_viewer_electron/',
+    hostname: SITE_ORIGIN + DOCS_BASE,
   },
 
   themeConfig: {

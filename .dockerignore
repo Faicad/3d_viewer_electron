@@ -1,6 +1,19 @@
-node_modules
-out
-dist
-.vitepress/cache
-.vitepress/dist
-*.tsbuildinfo
+# Allowlist: the docs-edge image (faicad_auth_cn/deploy/Dockerfile.docs-edge)
+# COPYs only the root package.json + pages/ + scripts/ from this context.
+# Everything else (movies ~3GB, wechat, src, local build outputs ...) would
+# otherwise be shipped to the docker daemon on every build.
+*
+!package.json
+!pages
+!pages/**
+!scripts
+!scripts/**
+# re-exclude generated / installed artefacts under pages/
+pages/node_modules
+pages/node_modules/**
+pages/.vitepress/cache
+pages/.vitepress/cache/**
+pages/.vitepress/dist
+pages/.vitepress/dist/**
+pages/test-results
+pages/test-results/**
