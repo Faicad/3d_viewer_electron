@@ -15,20 +15,45 @@ import { scadToStl } from '@/lib/scad-converter'
 import { loadIfcAsMeshes } from '@/lib/ifc-loader'
 
 /**
- * faijs engine wasm assets, downloaded
- * **dynamically from the official jsDelivr CDN at runtime** (never bundled
- * into the installer). The `.fai.zip` renderer path (`openFaiZip`)
- * fetches each wasm on demand over HTTPS. A host may still override with
- * `window.__FAIJS_WASM__` (tests point at local files / an alternate CDN).
+ * Local URLs of the faijs engine wasm assets.
+ *
+ * The binaries are copied from the installed `occt-wasm` / `manifold-3d` /
+ * `@salusoft89/planegcs` packages into `public/wasm/faijs/` by
+ * `scripts/copy-faijs-wasm.mjs` (postinstall), so they ship with the app and
+ * opening a `.fai.js` works offline. They are deliberately NOT fetched from a
+ * public CDN: that CDN is unreachable on many networks (runtime abort with
+ * "both async and sync fetching of the wasm failed"), and a separately pinned
+ * CDN version can silently drift from the JS glue Vite bundles.
+ *
+ * Absolute URLs are required because the manifold/SDF backends load their wasm
+ * inside a Web Worker, where a root-relative path resolves against the
+ * worker's own (blob:) URL instead of the app origin. In a Node runner
+ * (vitest) there is no `window`, so the plain paths are returned; core then
+ * auto-loads its local wasm and never fetches these URLs.
+ *
+ * The viewer's BREP chain runs on OCCT only — no brepkit wasm is fetched, and
+ * `brepkit-wasm` is not a dependency of this app. A host may still override
+ * individual urls with `window.__FAIJS_WASM__`.
  */
-export function faijsWasmUrls(): { occtUrl: string; manifoldUrl: string; brepkitUrl: string; planegcsUrl: string } {
+const FAIJS_WASM_PATHS = {
+  occtUrl: '/wasm/faijs/occt-wasm.wasm',
+  manifoldUrl: '/wasm/faijs/manifold.wasm',
+  planegcsUrl: '/wasm/faijs/planegcs.wasm',
+} as const
+
+/** Resolve a public asset path against the app origin (see the Worker note above). */
+function localWasmUrl(pathname: string): string {
+  if (typeof window === 'undefined' || !window.location) return pathname
+  return new URL(pathname, window.location.href).href
+}
+
+export function faijsWasmUrls(): { occtUrl: string; manifoldUrl: string; planegcsUrl: string } {
   const overrides =
-    typeof window !== 'undefined' && (window as { __FAIJS_WASM__?: { occt?: string; manifold?: string; brepkit?: string; planegcs?: string } }).__FAIJS_WASM__
+    typeof window !== 'undefined' && (window as { __FAIJS_WASM__?: { occt?: string; manifold?: string; planegcs?: string } }).__FAIJS_WASM__
   return {
-    occtUrl: overrides?.occt ?? 'https://cdn.jsdelivr.net/npm/occt-wasm@3.8.4/dist/occt-wasm.wasm',
-    manifoldUrl: overrides?.manifold ?? 'https://cdn.jsdelivr.net/npm/manifold-3d@3.5.1/manifold.wasm',
-    brepkitUrl: overrides?.brepkit ?? 'https://cdn.jsdelivr.net/npm/brepkit-wasm@3.4.18/brepkit_wasm_bg.wasm',
-    planegcsUrl: overrides?.planegcs ?? 'https://cdn.jsdelivr.net/npm/@salusoft89/planegcs@1.2.0/dist/planegcs_dist/planegcs.wasm',
+    occtUrl: overrides?.occt ?? localWasmUrl(FAIJS_WASM_PATHS.occtUrl),
+    manifoldUrl: overrides?.manifold ?? localWasmUrl(FAIJS_WASM_PATHS.manifoldUrl),
+    planegcsUrl: overrides?.planegcs ?? localWasmUrl(FAIJS_WASM_PATHS.planegcsUrl),
   }
 }
 
@@ -855,46 +880,55 @@ export async function loadFormat(
       return loadFormat(stlBuffer, 'stl')
     }
 
-    // ---- FAI project (.fai.zip) ----
-    // Path is entirely separate from the occt-import-js CAD→GLB branch: the
-    // container embeds faijs model scripts that must be executed at runtime
-    // through @faicad/faijs-viewer, which yields on-screen triangle soup
-    // directly (no GLB round-trip). The engine wasm assets (including the
-    // planegcs sketch solver) are downloaded at runtime from the official
-    // jsDelivr CDN via `faijsWasmUrls()` (never bundled in the installer).
+    // ---- FAI model (.fai.zip container or a single .fai.js script) ----
+    // Path is entirely separate from the occt-import-js CAD→GLB branch: faijs
+    // model scripts must be executed at runtime through @faicad/faijs-viewer,
+    // which yields on-screen triangle soup directly (no GLB round-trip). The
+    // engine wasm assets (including the planegcs sketch solver) are shipped
+    // locally in public/wasm/faijs/ and resolved by `faijsWasmUrls()` — no
+    // runtime CDN fetch, so opening a .fai.js works offline.
     case 'fai': {
       const { updateProgress } = useModelStore.getState()
       resetYieldTimer()
 
-      const { openFaiZip } = await import('@faicad/faijs-viewer')
+      const bytes = new Uint8Array(buffer)
+      // A .fai.zip starts with the PK local-file-header magic; a bare
+      // .fai.js is UTF-8 text. Both map to FormatId 'fai'.
+      const isZip = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b
+      const viewer = await import('@faicad/faijs-viewer')
+      const wasm = faijsWasmUrls()
+      // FreeCAD-converted containers exercise cad.sketch / cad.draw, which
+      // need the planegcs constraint solver. Its wasm ships locally alongside
+      // the OCCT/manifold binaries (Node auto-loads its own wasm instead).
+      // Without a solver url, models without cad.sketch still load while
+      // sketch models surface E_SKETCHC_NO_SOLVER.
+      const sketch = { planegcsUrl: wasm.planegcsUrl }
+      // Third-party faijs libraries (e.g. `import * as gears from
+      // '@faicad/faijs-gears'`) are loaded lazily at execution time by the
+      // viewer's lib loader. Browser hosts dynamic-import each pinned library
+      // from the CDN (+esm direct links); every @faicad/* package is allowed
+      // by default (no whitelist). The version pins must track the @faicad
+      // family lockstep line (currently 0.46.2, same as
+      // @faicad/faijs-viewer) — bump them together on upgrade.
+      const libs = {
+        versions: {
+          '@faicad/faijs-gears': '0.46.2',
+          '@faicad/faijs-fasteners': '0.46.2',
+          '@faicad/sheetmetal': '0.46.2',
+        },
+      }
 
-      updateProgress('Executing FAI project...', 10)
+      updateProgress('Executing FAI model...', 10)
       await yieldToUI(true)
 
-      const result = await openFaiZip(new Uint8Array(buffer), {
-        wasm: faijsWasmUrls(),
-        // FreeCAD-converted containers exercise cad.sketch / cad.draw, which
-        // need the planegcs constraint solver. The wasm URL is served by the
-        // jsDelivr CDN (Node auto-loads its own wasm). If the URL cannot be
-        // fetched (offline CDN / network policy), the viewer degrades: models
-        // without cad.sketch still load, sketch models surface
-        // E_SKETCHC_NO_SOLVER.
-        sketch: { planegcsUrl: faijsWasmUrls().planegcsUrl },
-        // Third-party faijs libraries (e.g. `import * as gears from
-        // '@faicad/faijs-gears'` inside a .fai.zip) are loaded lazily at
-        // execution time by the viewer's lib loader. Browser hosts dynamic-
-        // import each pinned library from the CDN (+esm direct links); every
-        // @faicad/* package is allowed by default (no whitelist). The version
-        // pins must track the @faicad family lockstep line (currently 0.29.3,
-        // same as @faicad/faijs-viewer) — bump them together on upgrade.
-        libs: {
-          versions: {
-            '@faicad/faijs-gears': '0.29.3',
-            '@faicad/faijs-fasteners': '0.29.3',
-            '@faicad/sheetmetal': '0.29.3',
-          },
-        },
-      })
+      const result = isZip
+        ? await viewer.openFaiZip(bytes, { wasm, sketch, libs })
+        : await viewer.openFaiSource(bufferToText(buffer), {
+            wasm,
+            sketch,
+            libs,
+            entryKey: resourcePath ? resourcePath.split(/[/\\]/).pop() : undefined,
+          })
 
       if (result.error) {
         const fileName = resourcePath ? resourcePath.split(/[/\\]/).pop() || resourcePath : 'unknown'

@@ -159,7 +159,7 @@ describe('getGroupAccept', () => {
   })
 })
 
-describe('fai format (.fai.zip)', () => {
+describe('fai format (.fai.zip / .fai.js)', () => {
   it('detects the compound extension .fai.zip', () => {
     expect(detectFormat('project.fai.zip')).toBe('fai')
   })
@@ -167,6 +167,14 @@ describe('fai format (.fai.zip)', () => {
   it('detects .fai.zip case-insensitively', () => {
     expect(detectFormat('PROJECT.FAI.ZIP')).toBe('fai')
     expect(detectFormat('Model.Fai.Zip')).toBe('fai')
+  })
+
+  it('detects the single-script extension .fai.js', () => {
+    expect(detectFormat('Box.fai.js')).toBe('fai')
+    expect(detectFormat('BOX.FAI.JS')).toBe('fai')
+    expect(EXT_TO_FORMAT['.fai.js']).toBe('fai')
+    expect(ALL_MODEL_EXTENSIONS).toContain('.fai.js')
+    expect(isFaiFile('Box.fai.js')).toBe(true)
   })
 
   it('is registered in EXT_TO_FORMAT and ALL_ACCEPT', () => {

@@ -639,12 +639,13 @@ export const FILE_FORMATS: FileFormatEntry[] = [
   {
     id: 'fai',
     label: 'FAI Project',
-    extensions: ['.fai.zip'],
-    // No Three.js loader — routed directly through @faicad/faijs-viewer (openFaiZip)
+    extensions: ['.fai.zip', '.fai.js'],
+    // No Three.js loader — routed directly through @faicad/faijs-viewer
+    // (openFaiZip for containers, openFaiSource for a single script)
     loaderModule: '',
     group: 'cad',
     sampleFile: '',
-    textBased: false, // binary ZIP container — never decoded as text
+    textBased: false, // mixed: ZIP vs plain text is dispatched by magic bytes in loadFormat
     needsDracoWasm: false,
     needsExternalDep: true, // @faicad/faijs-viewer (executes embedded model scripts via OCCT/manifold wasm)
     renderHint: 'mesh',
@@ -873,5 +874,5 @@ export function isFcstdFile(filenameOrFormat: string | null | undefined): boolea
 export function isFaiFile(filenameOrFormat: string | null | undefined): boolean {
   if (!filenameOrFormat) return false
   const f = filenameOrFormat.toLowerCase()
-  return f.endsWith('.fai.zip') || f === 'fai'
+  return f.endsWith('.fai.zip') || f.endsWith('.fai.js') || f === 'fai'
 }

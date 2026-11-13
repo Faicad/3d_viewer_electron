@@ -10,8 +10,8 @@
  *                         package is allowed by default, no whitelist.
  *
  * Both must open in the real renderer, execute against the real wasm engine
- * (OCCT/manifold downloaded from jsDelivr at runtime), and produce visible
- * meshes without any page/console error.
+ * (OCCT/manifold shipped locally in public/wasm/faijs/, no runtime CDN), and
+ * produce visible meshes without any page/console error.
  */
 import { test, expect, _electron, ElectronApplication, Page } from '@playwright/test'
 import { readFileSync } from 'fs'
@@ -119,8 +119,8 @@ test.describe('3D Viewer - FAI project (.fai.zip) E2E', () => {
         buffer: fileBuffer,
       })
 
-      // fai.zip execution downloads the engine wasm (OCCT/manifold) from the
-      // jsDelivr CDN at runtime, so the load can take a while.
+      // fai.zip execution initializes the locally bundled OCCT/manifold wasm
+      // (21 MB kernel), so the load can take a while.
       await waitForLoadDone(window, 120_000)
       await guard.assertNoErrors()
 

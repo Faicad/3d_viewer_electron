@@ -8,6 +8,7 @@ import { startServer } from './server'
 import { registerAIHandlers } from './ipc-handlers'
 import { findBlender, blendToGlb } from './blender-converter'
 import { readDirectory } from './readDirectory'
+import { extractFilePath } from './extractFilePath'
 import { initUpdater, checkForUpdates, downloadUpdate, quitAndInstall } from './updater'
 
 const GIT_COMMIT = process.env.VITE_GIT_COMMIT || 'unknown'
@@ -24,21 +25,6 @@ if (process.env.WSL_DISTRO_NAME || (process.env.CI && process.platform === 'linu
 }
 
 // Single-instance lock removed — user prefers each double-click to open a new window.
-
-/** On Windows, file path comes as the second arg (first is the exe itself) */
-function extractFilePath(argv: string[]): string | null {
-  // argv[0] is electron/exe, argv[1:] may contain file paths
-  const supported = new Set(ALL_EXTENSIONS)
-  // Also support raw extensions without dot for argv matching
-  const supportedNoDot = new Set(ALL_EXTENSIONS.map((e) => e.slice(1)))
-  for (let i = 1; i < argv.length; i++) {
-    const arg = argv[i]
-    if (arg.startsWith('-')) continue
-    const ext = extname(arg).toLowerCase()
-    if (supported.has(ext) || supportedNoDot.has(ext)) return arg
-  }
-  return null
-}
 
 /**
  * Whether the app should enter stdin pipe mode.
