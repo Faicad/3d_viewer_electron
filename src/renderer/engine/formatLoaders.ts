@@ -905,16 +905,30 @@ export async function loadFormat(
       const sketch = { planegcsUrl: wasm.planegcsUrl }
       // Third-party faijs libraries (e.g. `import * as gears from
       // '@faicad/faijs-gears'`) are loaded lazily at execution time by the
-      // viewer's lib loader. Browser hosts dynamic-import each pinned library
-      // from the CDN (+esm direct links); every @faicad/* package is allowed
-      // by default (no whitelist). The version pins must track the @faicad
-      // family lockstep line (currently 0.46.2, same as
-      // @faicad/faijs-viewer) — bump them together on upgrade.
+      // viewer's lib loader. The browser host defaults to dynamic-importing
+      // each library from the jsDelivr CDN (+esm direct links), which breaks
+      // on machines where that CDN is unreachable — so instead every pinned
+      // library is installed as an npm dependency and resolved locally via
+      // `importModule`, making .fai execution fully offline. The version pins
+      // must still track the @faicad family lockstep line (currently 0.49.1,
+      // same as @faicad/faijs-viewer) — bump them together on upgrade.
+      const localFaiLibs: Record<string, () => Promise<unknown>> = {
+        '@faicad/faijs-gears': () => import('@faicad/faijs-gears'),
+        '@faicad/faijs-fasteners': () => import('@faicad/faijs-fasteners'),
+        '@faicad/sheetmetal': () => import('@faicad/sheetmetal'),
+      }
       const libs = {
         versions: {
-          '@faicad/faijs-gears': '0.46.2',
-          '@faicad/faijs-fasteners': '0.46.2',
-          '@faicad/sheetmetal': '0.46.2',
+          '@faicad/faijs-gears': '0.49.1',
+          '@faicad/faijs-fasteners': '0.49.1',
+          '@faicad/sheetmetal': '0.49.1',
+        },
+        // The viewer passes the versioned CDN URL here; resolve it to the
+        // locally installed package instead of the network. Unknown URLs fall
+        // back to a plain dynamic import (runtime catch handles failure).
+        importModule: (url: string) => {
+          const pkg = Object.keys(localFaiLibs).find((p) => url.includes(p))
+          return pkg ? localFaiLibs[pkg]() : import(/* @vite-ignore */ url)
         },
       }
 

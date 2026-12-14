@@ -9,11 +9,20 @@ importers:
   .:
     dependencies:
       '@faicad/faijs':
-        specifier: ^0.46.2
-        version: 0.46.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.17.1)
+        specifier: ^0.49.1
+        version: 0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1)
+      '@faicad/faijs-fasteners':
+        specifier: 0.49.1
+        version: 0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))(occt-wasm@5.24.1)
+      '@faicad/faijs-gears':
+        specifier: 0.49.1
+        version: 0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))(occt-wasm@5.24.1)
       '@faicad/faijs-viewer':
-        specifier: ^0.46.2
-        version: 0.46.2(@faicad/faijs@0.46.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.17.1))(occt-wasm@5.17.1)(three@0.184.0)
+        specifier: ^0.49.1
+        version: 0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))(occt-wasm@5.24.1)(three@0.184.0)
+      '@faicad/sheetmetal':
+        specifier: 0.49.1
+        version: 0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))
       '@linkiez/dxf-renew':
         specifier: ^7.4.5
         version: 7.4.5
@@ -190,8 +199,8 @@ importers:
         specifier: ^3.5.1
         version: 3.5.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)
       occt-wasm:
-        specifier: ^5.6.0
-        version: 5.17.1
+        specifier: ^5.24.1
+        version: 5.24.1
       standard-version:
         specifier: ^9.5.0
         version: 9.5.0
@@ -618,17 +627,34 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@faicad/faijs-viewer@0.46.2':
-    resolution: {integrity: sha512-yxzD7TyBHphhW0KMwpKnIayHdZ+ylIq53m3dIBg/i14DuLIrMA5geEm8fhIlkKZz4u+G1pIWmDzUtww9s2RR8Q==}
+  '@faicad/faijs-fasteners@0.49.1':
+    resolution: {integrity: sha512-Da82yMEJe+GTFTIGrkV8V3xBERYtLain51kVvnvncx4zOje+YgCgmNGlPoHVzffiDQClnUK9Un80kcfGQn1r3Q==}
     peerDependencies:
-      '@faicad/faijs': ^0.46.0
-      occt-wasm: 5.6.0
+      '@faicad/faijs': ^0.49.0
+      occt-wasm: ^5.24.1
+
+  '@faicad/faijs-gears@0.49.1':
+    resolution: {integrity: sha512-UMYIL8yAreqofJylgpiWvEDhAMJ+Ddh9Fupu1p2GHPCj3EhBUT2gSwhE2UVKMZXTZc+F5fIxHnVfF9DHy4UPVA==}
+    peerDependencies:
+      '@faicad/faijs': ^0.49.0
+      occt-wasm: ^5.24.1
+
+  '@faicad/faijs-viewer@0.49.1':
+    resolution: {integrity: sha512-3nz+geyur1SmWUqt3xEB9lbV27ex3+GV0PwdL7z9jodWyQAHOgSjpFQ07Yh5+TulaYUAfL38PUgLrMsYc+Eytw==}
+    peerDependencies:
+      '@faicad/faijs': ^0.49.0
+      occt-wasm: 5.24.1
       three: ^0.162.0 || ^0.184.0
 
-  '@faicad/faijs@0.46.2':
-    resolution: {integrity: sha512-YIYCHe3eJnUYhe4FDYNbkmK7VTomAbee9CvSedq38d3S2SY/IpTT5/k9yHx3hUtosWTESmh+4bcGacFGgz/LXg==}
+  '@faicad/faijs@0.49.1':
+    resolution: {integrity: sha512-7yPqyFdq8CigRphn2lUcTzp41DDOgVBfSe5NYe7CHO2sRUC+X8QnX8v9pN9iAcf8uD3DHLD47Knf5TEDBy4MXA==}
     peerDependencies:
-      occt-wasm: ^5.6.0
+      occt-wasm: ^5.24.1
+
+  '@faicad/sheetmetal@0.49.1':
+    resolution: {integrity: sha512-mjbo9DgdwycP0OsNqSszH+k4Qe/Ygk/o94hzKrzBGl1sU4y8SeYxohKrKegWGDnBKPmoHqZ8qV30TeFI+UncWw==}
+    peerDependencies:
+      '@faicad/faijs': ^0.49.0
 
   '@floating-ui/core@1.7.5':
     resolution: {integrity: sha512-1Ih4WTWyw0+lKyFMcBHGbb5U5FtuHJuujoyyr5zTaWS5EYMeT6Jb2AuDeftsCsEuchO+mM2ij5+q9crhydzLhQ==}
@@ -3349,8 +3375,8 @@ packages:
     resolution: {integrity: sha512-9miFgM2OFba7hB+pRgvtV84pYTBaoTHohvmIgiRt6dRIzbwEOIaNaP+dIlGs2fNFoB0SeISs0Jz5WFVRid6Xyg==}
     engines: {node: '>=12.20.0'}
 
-  occt-wasm@5.17.1:
-    resolution: {integrity: sha512-OIi3YEpH6OQV6SbYKO1rhHw7Ovrulepc4GTL0hdLdc7wQkV/GvPR7cwIYFkEn4r9rYwjEz402RW9HRTmBhKvhg==}
+  occt-wasm@5.24.1:
+    resolution: {integrity: sha512-1i0waZSlsYxZQbUwjkRJfz/TWmBWmRX4RG2SHpttpRRmVGOh/T6bE7HCcQGHU9PKPBzUaeE/c2tMtq11Vbe+9g==}
 
   once@1.4.0:
     resolution: {integrity: sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==}
@@ -4793,26 +4819,40 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.2.0
 
-  '@faicad/faijs-viewer@0.46.2(@faicad/faijs@0.46.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.17.1))(occt-wasm@5.17.1)(three@0.184.0)':
+  '@faicad/faijs-fasteners@0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))(occt-wasm@5.24.1)':
     dependencies:
-      '@faicad/faijs': 0.46.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.17.1)
-      occt-wasm: 5.17.1
+      '@faicad/faijs': 0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1)
+      occt-wasm: 5.24.1
+
+  '@faicad/faijs-gears@0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))(occt-wasm@5.24.1)':
+    dependencies:
+      '@faicad/faijs': 0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1)
+      occt-wasm: 5.24.1
+
+  '@faicad/faijs-viewer@0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))(occt-wasm@5.24.1)(three@0.184.0)':
+    dependencies:
+      '@faicad/faijs': 0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1)
+      occt-wasm: 5.24.1
       three: 0.184.0
 
-  '@faicad/faijs@0.46.2(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.17.1)':
+  '@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1)':
     dependencies:
       '@salusoft89/planegcs': 1.2.0
       '@xmldom/xmldom': 0.9.10
       acorn: 8.18.0
       fflate: 0.8.3
       manifold-3d: 3.5.4(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)
-      occt-wasm: 5.17.1
+      occt-wasm: 5.24.1
       opentype.js: 1.3.5
     transitivePeerDependencies:
       - '@gltf-transform/core'
       - '@gltf-transform/extensions'
       - '@gltf-transform/functions'
       - esbuild-wasm
+
+  '@faicad/sheetmetal@0.49.1(@faicad/faijs@0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1))':
+    dependencies:
+      '@faicad/faijs': 0.49.1(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@25.9.4))(esbuild-wasm@0.27.7)(occt-wasm@5.24.1)
 
   '@floating-ui/core@1.7.5':
     dependencies:
@@ -7594,7 +7634,7 @@ snapshots:
 
   obug@2.1.3: {}
 
-  occt-wasm@5.17.1:
+  occt-wasm@5.24.1:
     dependencies:
       comlink: 4.4.2
 
