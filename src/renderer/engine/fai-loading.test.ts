@@ -2,7 +2,7 @@
  * End-to-end test for the `.fai.zip` loader path (`loadFormat(…, 'fai')`).
  *
  * Lives OUTSIDE `__tests__` so it is picked up by `vitest.config.ts` (node env,
- * not jsdom). In a node environment `faijs-viewer`'s engine validator accepts
+ * not jsdom). In a node environment `faijs-all`'s engine validator accepts
  * the self-hosted wasm URLs and core auto-loads the real OCCT/manifold wasm
  * from node_modules — so this is a genuine `.fai.zip` → triangle-soup run, not a
  * mock. Requires the faijs runtime packages to be installed (see package.json
@@ -159,7 +159,7 @@ describe('faijsWasmUrls', () => {
   afterEach(() => { vi.unstubAllGlobals() })
 
   it('advertises only occt + manifold + the sketch solver, never brepkit', () => {
-    // The viewer's BREP chain runs on OCCT; @faicad/faijs-viewer never binds a
+    // The viewer's BREP chain runs on OCCT; @faicad/faijs-all never binds a
     // brepkit kernel. Pin this so neither a brepkit url nor a brepkit CDN asset
     // can creep back into the app.
     const urls = faijsWasmUrls()

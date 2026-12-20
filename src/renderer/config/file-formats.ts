@@ -640,14 +640,14 @@ export const FILE_FORMATS: FileFormatEntry[] = [
     id: 'fai',
     label: 'FAI Project',
     extensions: ['.fai.zip', '.fai.js'],
-    // No Three.js loader — routed directly through @faicad/faijs-viewer
+    // No Three.js loader — routed directly through @faicad/faijs-all
     // (openFaiZip for containers, openFaiSource for a single script)
     loaderModule: '',
     group: 'cad',
     sampleFile: '',
     textBased: false, // mixed: ZIP vs plain text is dispatched by magic bytes in loadFormat
     needsDracoWasm: false,
-    needsExternalDep: true, // @faicad/faijs-viewer (executes embedded model scripts via OCCT/manifold wasm)
+    needsExternalDep: true, // @faicad/faijs-all (executes embedded model scripts via OCCT/manifold wasm)
     renderHint: 'mesh',
     defaultUnit: 'millimeter', // faijs contract: mm, +Z up
     color: 'text-cyan-500',

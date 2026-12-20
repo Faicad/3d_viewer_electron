@@ -42,11 +42,7 @@
     "ci": "node scripts/local-ci.mjs"
   },
   "dependencies": {
-    "@faicad/faijs": "^0.49.1",
-    "@faicad/faijs-fasteners": "0.49.1",
-    "@faicad/faijs-gears": "0.49.1",
-    "@faicad/faijs-viewer": "^0.49.1",
-    "@faicad/sheetmetal": "0.49.1",
+    "@faicad/faijs-all": "0.51.3",
     "@linkiez/dxf-renew": "^7.4.5",
     "@needle-tools/three-animation-pointer": "^1.0.7",
     "@radix-ui/react-avatar": "^1.1.11",

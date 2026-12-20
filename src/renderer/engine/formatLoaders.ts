@@ -880,9 +880,9 @@ export async function loadFormat(
       return loadFormat(stlBuffer, 'stl')
     }
 
-    // ---- FAI model (.fai.zip container or a single .fai.js script) ----
+// ---- FAI model (.fai.zip container or a single .fai.js script) ----
     // Path is entirely separate from the occt-import-js CAD→GLB branch: faijs
-    // model scripts must be executed at runtime through @faicad/faijs-viewer,
+    // model scripts must be executed at runtime through @faicad/faijs-all,
     // which yields on-screen triangle soup directly (no GLB round-trip). The
     // engine wasm assets (including the planegcs sketch solver) are shipped
     // locally in public/wasm/faijs/ and resolved by `faijsWasmUrls()` — no
@@ -895,7 +895,7 @@ export async function loadFormat(
       // A .fai.zip starts with the PK local-file-header magic; a bare
       // .fai.js is UTF-8 text. Both map to FormatId 'fai'.
       const isZip = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b
-      const viewer = await import('@faicad/faijs-viewer')
+      const viewer = await import('@faicad/faijs-all')
       const wasm = faijsWasmUrls()
       // FreeCAD-converted containers exercise cad.sketch / cad.draw, which
       // need the planegcs constraint solver. Its wasm ships locally alongside
@@ -908,20 +908,27 @@ export async function loadFormat(
       // viewer's lib loader. The browser host defaults to dynamic-importing
       // each library from the jsDelivr CDN (+esm direct links), which breaks
       // on machines where that CDN is unreachable — so instead every pinned
-      // library is installed as an npm dependency and resolved locally via
-      // `importModule`, making .fai execution fully offline. The version pins
-      // must still track the @faicad family lockstep line (currently 0.49.1,
-      // same as @faicad/faijs-viewer) — bump them together on upgrade.
+      // library is resolved locally from the @faicad/faijs-all umbrella
+      // package's `dist-bundled/` directory via `importModule`, making .fai
+      // execution fully offline. The version pins must still track the
+      // @faicad family lockstep line (currently 0.51.x, same as
+      // @faicad/faijs-all) — bump them together on upgrade.
+      //
+      // Since 0.51.3 the individual sub-packages (gears, fasteners,
+      // sheetmetal, etc.) are no longer published to npm — their dist is
+      // bundled into @faicad/faijs-all/dist-bundled/. The script-side import
+      // specifier `@faicad/faijs-gears` still works because the lib loader
+      // resolves it via `importModule` to the bundled path below.
       const localFaiLibs: Record<string, () => Promise<unknown>> = {
-        '@faicad/faijs-gears': () => import('@faicad/faijs-gears'),
-        '@faicad/faijs-fasteners': () => import('@faicad/faijs-fasteners'),
-        '@faicad/sheetmetal': () => import('@faicad/sheetmetal'),
+        '@faicad/faijs-gears': () => import('@faicad/faijs-all/dist-bundled/faijs-gears/index.js'),
+        '@faicad/faijs-fasteners': () => import('@faicad/faijs-all/dist-bundled/faijs-fasteners/index.js'),
+        '@faicad/sheetmetal': () => import('@faicad/faijs-all/dist-bundled/sheetmetal/index.js'),
       }
       const libs = {
         versions: {
-          '@faicad/faijs-gears': '0.49.1',
-          '@faicad/faijs-fasteners': '0.49.1',
-          '@faicad/sheetmetal': '0.49.1',
+          '@faicad/faijs-gears': '0.51.0',
+          '@faicad/faijs-fasteners': '0.51.0',
+          '@faicad/sheetmetal': '0.51.0',
         },
         // The viewer passes the versioned CDN URL here; resolve it to the
         // locally installed package instead of the network. Unknown URLs fall
