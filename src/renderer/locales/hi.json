@@ -51,7 +51,6 @@
     "point": "बिंदु"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "फाइलें",
   "fileList.empty": "उसी फोल्डर में मॉडल देखने के लिए फाइल लोड करें",
   "fileList.folder": "फोल्डर",
@@ -78,5 +77,6 @@
   "chat.welcome": "Faicad में आपका स्वागत है",
   "chat.welcomeMessage": "मॉडल लोड करें या मुझे एक बनाने के लिए कहें",
   "chat.inputPlaceholder": "आपको क्या चाहिए बताएं...",
-  "chat.send": "भेजें"
+  "chat.send": "भेजें",
+  "history.removeRecord": "इतिहास से हटाएं"
 }

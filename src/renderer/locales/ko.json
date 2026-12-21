@@ -51,7 +51,6 @@
     "point": "점"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "파일",
   "fileList.empty": "파일을 불러오면 같은 폴더의 모델이 표시됩니다",
   "fileList.folder": "폴더",
@@ -78,5 +77,6 @@
   "chat.welcome": "Faicad에 오신 것을 환영합니다",
   "chat.welcomeMessage": "모델을 불러오거나 생성을 요청하세요",
   "chat.inputPlaceholder": "필요한 것을 설명하세요...",
-  "chat.send": "보내기"
+  "chat.send": "보내기",
+  "history.removeRecord": "기록에서 제거"
 }

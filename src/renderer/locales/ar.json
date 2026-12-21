@@ -51,7 +51,6 @@
     "point": "نقطة"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "الملفات",
   "fileList.empty": "قم بتحميل ملف لعرض النماذج في نفس المجلد",
   "fileList.folder": "مجلد",
@@ -78,5 +77,6 @@
   "chat.welcome": "مرحباً بك في Faicad",
   "chat.welcomeMessage": "قم بتحميل نموذج أو اطلب مني إنشاء واحد",
   "chat.inputPlaceholder": "صِف ما تحتاجه...",
-  "chat.send": "إرسال"
+  "chat.send": "إرسال",
+  "history.removeRecord": "إزالة من السجل"
 }

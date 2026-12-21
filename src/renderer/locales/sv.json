@@ -51,7 +51,6 @@
     "point": "Punkt"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "Filer",
   "fileList.empty": "Ladda en fil för att visa modeller i samma mapp",
   "fileList.folder": "Mapp",
@@ -78,5 +77,6 @@
   "chat.welcome": "Välkommen till Faicad",
   "chat.welcomeMessage": "Ladda en modell eller be mig skapa en",
   "chat.inputPlaceholder": "Beskriv vad du behöver...",
-  "chat.send": "Skicka"
+  "chat.send": "Skicka",
+  "history.removeRecord": "Ta bort från historik"
 }

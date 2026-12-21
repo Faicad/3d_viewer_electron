@@ -14,7 +14,8 @@ import type { FileMeta } from '@/lib/file-meta'
 import { setCachedResult } from '@/engine/loaderResultCache'
 import { generateThumbnailFromResult, generateSvgThumbnail } from '@/lib/thumbnail-cache/thumbnailGenerator'
 import { putThumbnail, cacheKey, getThumbnail } from '@/lib/thumbnail-cache/thumbnailCache'
-import { X, Clock, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react'
+import { X, Clock, Eye, EyeOff, AlertCircle, Loader2, Trash2 } from 'lucide-react'
+import { ContextMenu, type ContextMenuItemDef } from '@/components/ui/ContextMenu'
 
 const PAGE_SIZE = 20
 
@@ -34,6 +35,8 @@ export default function HistoryPanel({ onClose }: { onClose: () => void }) {
   const [previewMode, setPreviewMode] = useState(true)
   const loaderRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; entry: HistoryEntry } | null>(null)
+  const removeEntry = useHistoryStore((s) => s.removeEntry)
 
   const filteredEntries = useMemo(
     () => historyEntries.filter((e) => !snapshotPaths.has(e.filePath)),
@@ -100,7 +103,13 @@ export default function HistoryPanel({ onClose }: { onClose: () => void }) {
     try {
       const result = await window.electronAPI.readFile(entry.filePath)
       if (!result.success || !result.data) {
-        toast.error('Load failed: ' + (result.error || 'unknown error'))
+        toast.error('Load failed: ' + (result.error || 'unknown error'), {
+          duration: 8000,
+          action: {
+            label: t('history.removeRecord'),
+            onClick: () => removeEntry(entry.filePath),
+          },
+        })
         return
       }
       let buffer = result.data
@@ -224,9 +233,34 @@ export default function HistoryPanel({ onClose }: { onClose: () => void }) {
       })
     } catch (e) {
       store.setIsConverting(false)
-      toast.error('Load failed: ' + String(e))
+      toast.error('Load failed: ' + String(e), {
+        duration: 8000,
+        action: {
+          label: t('history.removeRecord'),
+          onClick: () => removeEntry(entry.filePath),
+        },
+      })
     }
   }
+
+  function handleContextMenu(e: React.MouseEvent, entry: HistoryEntry) {
+    e.preventDefault()
+    e.stopPropagation()
+    setContextMenu({ x: e.clientX, y: e.clientY, entry })
+  }
+
+  const contextMenuItems: ContextMenuItemDef[] = contextMenu
+    ? [
+        {
+          label: t('history.removeRecord'),
+          icon: Trash2,
+          danger: true,
+          action: () => {
+            if (contextMenu) removeEntry(contextMenu.entry.filePath)
+          },
+        },
+      ]
+    : []
 
   function formatTime(ts: number): string {
     const d = new Date(ts)
@@ -266,11 +300,13 @@ export default function HistoryPanel({ onClose }: { onClose: () => void }) {
             entries={displayedEntries}
             gridRef={gridRef}
             onEntryClick={handleEntryClick}
+            onContextMenu={handleContextMenu}
           />
         ) : (
           <ListMode
             entries={displayedEntries}
             onEntryClick={handleEntryClick}
+            onContextMenu={handleContextMenu}
             formatTime={formatTime}
           />
         )}
@@ -283,6 +319,13 @@ export default function HistoryPanel({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </ScrollArea>
+      {contextMenu && (
+        <ContextMenu
+          position={{ x: contextMenu.x, y: contextMenu.y }}
+          items={contextMenuItems}
+          onClose={() => setContextMenu(null)}
+        />
+      )}
     </div>
   )
 }
@@ -291,21 +334,23 @@ function PreviewGrid({
   entries,
   gridRef,
   onEntryClick,
+  onContextMenu,
 }: {
   entries: HistoryEntry[]
   gridRef: React.RefObject<HTMLDivElement | null>
   onEntryClick: (entry: HistoryEntry) => void
+  onContextMenu: (e: React.MouseEvent, entry: HistoryEntry) => void
 }) {
   return (
     <div ref={gridRef} className="p-2 grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
       {entries.map((entry) => (
-        <HistoryCard key={entry.filePath} entry={entry} onClick={() => onEntryClick(entry)} />
+        <HistoryCard key={entry.filePath} entry={entry} onClick={() => onEntryClick(entry)} onContextMenu={(e) => onContextMenu(e, entry)} />
       ))}
     </div>
   )
 }
 
-function HistoryCard({ entry, onClick }: { entry: HistoryEntry; onClick: () => void }) {
+function HistoryCard({ entry, onClick, onContextMenu }: { entry: HistoryEntry; onClick: () => void; onContextMenu: (e: React.MouseEvent) => void }) {
   const ext = getExt(entry.fileName)
   const [thumbUrl, setThumbUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -344,6 +389,7 @@ function HistoryCard({ entry, onClick }: { entry: HistoryEntry; onClick: () => v
         'rounded-lg overflow-hidden cursor-pointer transition-all duration-100 hover:ring-1 hover:ring-primary/40',
       )}
       onClick={onClick}
+      onContextMenu={(e) => onContextMenu(e)}
     >
       <div
         className="relative w-full bg-muted flex items-center justify-center overflow-hidden"
@@ -407,10 +453,12 @@ function PlaceholderCard({ ext, loading, failed }: { ext: string; loading: boole
 function ListMode({
   entries,
   onEntryClick,
+  onContextMenu,
   formatTime,
 }: {
   entries: HistoryEntry[]
   onEntryClick: (entry: HistoryEntry) => void
+  onContextMenu: (e: React.MouseEvent, entry: HistoryEntry) => void
   formatTime: (ts: number) => string
 }) {
   return (
@@ -420,6 +468,7 @@ function ListMode({
           key={entry.filePath}
           className="flex items-center gap-2 px-2 py-1.5 rounded text-sm cursor-pointer mb-0.5 hover:bg-accent/50 transition-colors whitespace-nowrap"
           onClick={() => onEntryClick(entry)}
+          onContextMenu={(e) => onContextMenu(e, entry)}
           title={entry.filePath}
         >
           <span className="text-xs text-muted-foreground shrink-0 w-[130px]">{formatTime(entry.timestamp)}</span>

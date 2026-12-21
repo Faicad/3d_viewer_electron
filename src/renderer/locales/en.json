@@ -5,7 +5,6 @@
   "app.quickExample1": "Generate an M3 bolt",
   "app.quickExample2": "Make a 20mm cube",
   "app.emptySceneTree": "No models yet",
-
   "toolbar.openFile": "Open File",
   "toolbar.yUp": "Y Axis Up",
   "toolbar.zUp": "Z Axis Up",
@@ -39,11 +38,9 @@
   "cache.modified": "Modified",
   "cache.selectAll": "Select All",
   "cache.refresh": "Refresh",
-
   "sceneTree.title": "Scene",
   "sceneTree.visible": "Visible",
   "sceneTree.hidden": "Hidden",
-
   "modelInfo.title": "Model Info",
   "modelInfo.vertices": "Vertices",
   "modelInfo.triangles": "Triangles",
@@ -62,18 +59,15 @@
   "modelInfo.meta3mf": "3MF Metadata",
   "modelInfo.metaGlb": "glTF Metadata",
   "modelInfo.metaStep": "STEP Header",
-
   "delete": "Delete",
   "confirm": "Confirm",
   "cancel": "Cancel",
-
   "view.front": "Front",
   "view.back": "Back",
   "view.left": "Left",
   "view.right": "Right",
   "view.top": "Top",
   "view.bottom": "Bottom",
-
   "error.modelEmpty": "File {{fileName}} contains no geometry data",
   "error.loadFailed": "Load failed: {{message}}",
   "error.unsupportedFormat": "Unsupported format: {{format}}",
@@ -81,25 +75,20 @@
   "error.connectionLost": "Connection lost, reconnecting...",
   "error.timeout": "Timeout, please retry",
   "error.webglLost": "3D rendering error, please refresh",
-
   "display.solid": "Solid",
   "display.wireframe": "Wireframe",
   "display.solidWithWireframe": "Solid+Wireframe",
   "display.mesh": "Mesh",
   "display.debug": "Debug",
-
   "debug.selectFace": "-- Select Face --",
   "debug.selectEdge": "-- Select Edge --",
-
   "selection": {
     "object": "Object",
     "face": "Face",
     "edge": "Edge",
     "point": "Point"
   },
-
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "Files",
   "fileList.empty": "Load a file to browse models in the same folder",
   "fileList.noModels": "This folder does not contain any 3D model files",
@@ -117,14 +106,12 @@
   "fileList.confirmSwitchFolder": "Currently browsing \"{{currentFolder}}\"\nSwitch file panel to \"{{newFolder}}\"?",
   "fileList.folderReadError": "Failed to read folder: {{error}}",
   "fileList.stdinTitle": "Piped Input",
-
   "openFile.title": "Open File",
   "openFile.description": "Select a 3D model file to open",
   "openFile.dropHint": "Click to browse or drag & drop a file",
   "openFile.allFormats": "All supported formats",
   "openFile.filterByType": "Filter by type",
   "openFile.allTypes": "All types",
-
   "fileGroup.mesh": "Mesh Models",
   "fileGroup.cad": "CAD Models",
   "fileGroup.bim": "BIM Models",
@@ -133,14 +120,12 @@
   "fileGroup.animation": "Animation",
   "fileGroup.gcode": "GCode",
   "fileGroup.other": "Other",
-
   "chat.uploadFormats": "Drag & drop a 3D model file here",
   "chat.uploadHint": "Supports STL, GLB, 3MF, STEP, OBJ, FBX, and more",
   "chat.welcome": "Welcome to Faicad",
   "chat.welcomeMessage": "Load a model or ask me to generate one",
   "chat.inputPlaceholder": "Describe what you need...",
   "chat.send": "Send",
-
   "materialEditor.title": "{{objectName}} / {{partName}}",
   "materialEditor.defaultMaterial": "Manage Default Material",
   "materialEditor.overrideMaterial": "Override Material",
@@ -207,7 +192,6 @@
   "glbExtension.no": "No",
   "glbExtension.menuTitle": "GLB Extension",
   "glbExtension.manageMaterials": "Material Manager",
-
   "environment.preset": "Env Preset",
   "environment.intensity": "Env Intensity",
   "environment.rotation": "Env Rotation",
@@ -223,7 +207,6 @@
   "environment.presets.default": "Default",
   "environment.presets.smallStudio": "Small Studio",
   "environment.presets.emptyWarehouse": "Empty Warehouse",
-
   "update.title": "Update",
   "update.checking": "Checking for updates…",
   "update.available": "Version {{version}} is available",
@@ -233,5 +216,6 @@
   "update.downloaded": "Update {{version}} downloaded",
   "update.install": "Install & Restart",
   "update.error": "Update check failed",
-  "update.retry": "Retry"
+  "update.retry": "Retry",
+  "history.removeRecord": "Remove from history"
 }

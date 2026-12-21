@@ -51,7 +51,6 @@
     "point": "Point"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "Fichiers",
   "fileList.empty": "Chargez un fichier pour parcourir les modèles du même dossier",
   "fileList.folder": "Dossier",
@@ -78,5 +77,6 @@
   "chat.welcome": "Bienvenue sur Faicad",
   "chat.welcomeMessage": "Chargez un modèle ou demandez-m'en de générer un",
   "chat.inputPlaceholder": "Décrivez ce dont vous avez besoin...",
-  "chat.send": "Envoyer"
+  "chat.send": "Envoyer",
+  "history.removeRecord": "Supprimer de l'historique"
 }

@@ -51,7 +51,6 @@
     "point": "Điểm"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "Tệp",
   "fileList.empty": "Tải tệp để xem các mô hình trong cùng thư mục",
   "fileList.folder": "Thư mục",
@@ -78,5 +77,6 @@
   "chat.welcome": "Chào mừng đến với Faicad",
   "chat.welcomeMessage": "Tải mô hình hoặc yêu cầu tôi tạo một mô hình",
   "chat.inputPlaceholder": "Mô tả những gì bạn cần...",
-  "chat.send": "Gửi"
+  "chat.send": "Gửi",
+  "history.removeRecord": "Xóa khỏi lịch sử"
 }

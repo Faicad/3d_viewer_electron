@@ -51,7 +51,6 @@
     "point": "Titik"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "File",
   "fileList.empty": "Muat file untuk melihat model di folder yang sama",
   "fileList.folder": "Folder",
@@ -78,5 +77,6 @@
   "chat.welcome": "Selamat datang di Faicad",
   "chat.welcomeMessage": "Muat model atau minta saya untuk membuatnya",
   "chat.inputPlaceholder": "Jelaskan apa yang Anda butuhkan...",
-  "chat.send": "Kirim"
+  "chat.send": "Kirim",
+  "history.removeRecord": "Hapus dari riwayat"
 }

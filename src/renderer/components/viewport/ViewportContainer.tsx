@@ -19,6 +19,7 @@ import { buildSelectorRuntime } from '@/lib/topology/build-selector-runtime'
 import AnimationPlayerDialog from '@/components/panels/AnimationPlayerDialog'
 import SceneSetup from '@/engine/components/SceneSetup'
 import PostProcessing from '@/engine/components/PostProcessing'
+import PolarFlipController from '@/engine/components/PolarFlipController'
 import ModelGroup from '@/engine/components/ModelGroup'
 import TopologyOverlay from '@/engine/components/TopologyOverlay'
 import SelectionHighlight from '@/engine/components/SelectionHighlight'
@@ -79,7 +80,14 @@ function UpAxisAnimator({
       ? new THREE.Vector3(0, 1, 0)
       : new THREE.Vector3(0, 0, 1)
 
-    if (camera.up.clone().normalize().distanceTo(targetUp) < 0.001) {
+    // PolarFlipController may have negated camera.up to allow 360° rotation.
+    // Normalize to the nearest canonical axis so the distance check and
+    // rotation-angle computation work correctly regardless of flip state.
+    const rawUp = camera.up.clone().normalize()
+    const isFlipped = rawUp.dot(targetUp) < 0
+    const effectiveUp = isFlipped ? rawUp.clone().negate() : rawUp
+
+    if (effectiveUp.distanceTo(targetUp) < 0.001) {
       prevUpAxis.current = upAxis
       return
     }
@@ -88,8 +96,7 @@ function UpAxisAnimator({
 
     // Rotate camera position around world X axis through origin.
     // Z-up → Y-up: -π/2 around X.  Y-up → Z-up: +π/2 around X.
-    const currentUp = camera.up.clone().normalize()
-    const isCurrentlyYUp = Math.abs(currentUp.y - 1) < 0.01
+    const isCurrentlyYUp = Math.abs(effectiveUp.y - 1) < 0.01
     const angle = isCurrentlyYUp ? Math.PI / 2 : -Math.PI / 2
     const targetPos = camera.position.clone().applyAxisAngle(
       new THREE.Vector3(1, 0, 0), angle,
@@ -1226,6 +1233,7 @@ export default function ViewportContainer() {
         }}
       >
         <OrbitControls ref={controlsRef} makeDefault enableDamping enabled={activeToolMode === 'view' && !isCameraAnimating && !isObjectDragging && !rotating && controlsEnabled} />
+        <PolarFlipController />
         <UpAxisAnimator upAxis={activeUpAxis} animateCamera={animateCamera} />
         <CameraModeSwitcher />
         <SceneSetup />

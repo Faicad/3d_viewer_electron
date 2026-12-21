@@ -51,7 +51,6 @@
     "point": "Точка"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "Файли",
   "fileList.empty": "Завантажте файл, щоб переглянути моделі в тій самій папці",
   "fileList.folder": "Папка",
@@ -78,5 +77,6 @@
   "chat.welcome": "Ласкаво просимо до Faicad",
   "chat.welcomeMessage": "Завантажте модель або попросіть мене створити її",
   "chat.inputPlaceholder": "Опишіть, що вам потрібно...",
-  "chat.send": "Надіслати"
+  "chat.send": "Надіслати",
+  "history.removeRecord": "Видалити з історії"
 }

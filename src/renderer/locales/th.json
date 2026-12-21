@@ -51,7 +51,6 @@
     "point": "จุด"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "ไฟล์",
   "fileList.empty": "โหลดไฟล์เพื่อดูโมเดลในโฟลเดอร์เดียวกัน",
   "fileList.folder": "โฟลเดอร์",
@@ -78,5 +77,6 @@
   "chat.welcome": "ยินดีต้อนรับสู่ Faicad",
   "chat.welcomeMessage": "โหลดโมเดลหรือขอให้ฉันสร้างโมเดล",
   "chat.inputPlaceholder": "อธิบายสิ่งที่คุณต้องการ...",
-  "chat.send": "ส่ง"
+  "chat.send": "ส่ง",
+  "history.removeRecord": "ลบจากประวัติ"
 }

@@ -5,7 +5,6 @@
   "app.quickExample1": "生成一个M3螺栓",
   "app.quickExample2": "做一个20mm立方体",
   "app.emptySceneTree": "暂无模型",
-
   "toolbar.openFile": "打开文件",
   "toolbar.yUp": "Y轴朝上",
   "toolbar.zUp": "Z轴朝上",
@@ -39,11 +38,9 @@
   "cache.modified": "修改时间",
   "cache.selectAll": "全选",
   "cache.refresh": "刷新",
-
   "sceneTree.title": "场景",
   "sceneTree.visible": "可见",
   "sceneTree.hidden": "隐藏",
-
   "modelInfo.title": "模型信息",
   "modelInfo.vertices": "顶点数",
   "modelInfo.triangles": "三角面数",
@@ -62,18 +59,15 @@
   "modelInfo.meta3mf": "3MF Metadata",
   "modelInfo.metaGlb": "glTF Metadata",
   "modelInfo.metaStep": "STEP Header",
-
   "delete": "删除",
   "confirm": "确认",
   "cancel": "取消",
-
   "view.front": "前",
   "view.back": "后",
   "view.left": "左",
   "view.right": "右",
   "view.top": "上",
   "view.bottom": "下",
-
   "error.modelEmpty": "文件{{fileName}}里没有几何数据",
   "error.loadFailed": "加载失败: {{message}}",
   "error.unsupportedFormat": "不支持的文件格式: {{format}}",
@@ -81,25 +75,20 @@
   "error.connectionLost": "连接中断，正在重连...",
   "error.timeout": "处理超时，请重试",
   "error.webglLost": "3D 渲染异常，请刷新页面",
-
   "display.solid": "实体",
   "display.wireframe": "线框",
   "display.solidWithWireframe": "实体+线框",
   "display.mesh": "网格",
   "display.debug": "调试",
-
   "debug.selectFace": "-- 选择面 --",
   "debug.selectEdge": "-- 选择边 --",
-
   "selection": {
     "object": "物体",
     "face": "面",
     "edge": "边",
     "point": "点"
   },
-
   "settings.enablePreview": "启用预览",
-
   "fileList.title": "文件列表",
   "fileList.empty": "加载文件后显示同目录模型",
   "fileList.noModels": "该文件夹没有包含任何3D模型文件",
@@ -117,14 +106,12 @@
   "fileList.confirmSwitchFolder": "当前正在浏览 \"{{currentFolder}}\"\n是否将文件面板切换到 \"{{newFolder}}\"？",
   "fileList.folderReadError": "读取文件夹失败：{{error}}",
   "fileList.stdinTitle": "管道输入",
-
   "openFile.title": "打开文件",
   "openFile.description": "选择一个3D模型文件打开",
   "openFile.dropHint": "点击浏览或拖放文件",
   "openFile.allFormats": "所有支持的格式",
   "openFile.filterByType": "按类型筛选",
   "openFile.allTypes": "全部类型",
-
   "fileGroup.mesh": "网格模型",
   "fileGroup.cad": "CAD模型",
   "fileGroup.bim": "BIM模型",
@@ -133,14 +120,12 @@
   "fileGroup.animation": "动画",
   "fileGroup.gcode": "GCode",
   "fileGroup.other": "其他",
-
   "chat.uploadFormats": "拖放3D模型文件到此处",
   "chat.uploadHint": "支持 STL, GLB, 3MF, STEP, OBJ, FBX 等格式",
   "chat.welcome": "欢迎使用 Faicad",
   "chat.welcomeMessage": "加载模型或输入需求让我生成",
   "chat.inputPlaceholder": "描述你需要什么...",
   "chat.send": "发送",
-
   "materialEditor.title": "{{objectName}} / {{partName}}",
   "materialEditor.defaultMaterial": "管理默认材质",
   "materialEditor.overrideMaterial": "覆盖材质",
@@ -206,7 +191,6 @@
   "glbExtension.no": "否",
   "glbExtension.menuTitle": "GLB 扩展",
   "glbExtension.manageMaterials": "材质管理",
-
   "environment.preset": "环境预设",
   "environment.intensity": "环境强度",
   "environment.rotation": "环境旋转",
@@ -222,7 +206,6 @@
   "environment.presets.default": "默认",
   "environment.presets.smallStudio": "小型工作室",
   "environment.presets.emptyWarehouse": "空置仓库",
-
   "update.title": "更新",
   "update.checking": "正在检查更新…",
   "update.available": "新版本 {{version}} 可用",
@@ -232,5 +215,6 @@
   "update.downloaded": "更新 {{version}} 已下载",
   "update.install": "立即安装",
   "update.error": "检查更新失败",
-  "update.retry": "重试"
+  "update.retry": "重试",
+  "history.removeRecord": "删除此记录"
 }

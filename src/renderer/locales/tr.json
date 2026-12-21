@@ -51,7 +51,6 @@
     "point": "Nokta"
   },
   "settings.enablePreview": "Enable Preview",
-
   "fileList.title": "Dosyalar",
   "fileList.empty": "Aynı klasördeki modelleri görmek için bir dosya yükleyin",
   "fileList.folder": "Klasör",
@@ -78,5 +77,6 @@
   "chat.welcome": "Faicad'e Hoş Geldiniz",
   "chat.welcomeMessage": "Bir model yükleyin veya bir tane oluşturmamı isteyin",
   "chat.inputPlaceholder": "Neye ihtiyacınız olduğunu açıklayın...",
-  "chat.send": "Gönder"
+  "chat.send": "Gönder",
+  "history.removeRecord": "Geçmişten kaldır"
 }
