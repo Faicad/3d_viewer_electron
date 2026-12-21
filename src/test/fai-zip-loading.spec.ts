@@ -58,6 +58,7 @@ async function waitForLoadDone(page: Page, timeout = 180_000) {
     })
     throw new Error(
       `waitForLoadDone timeout (phase=${diag.phase}, error=${diag.errorMsg}, files=${diag.fileList}, windowErrors=${diag.windowErrors.join(' | ')})\n${String(e)}`,
+      { cause: e },
     )
   }
 }

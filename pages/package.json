@@ -13,6 +13,6 @@
     "vitepress": "^1.6.4"
   },
   "devDependencies": {
-    "@playwright/test": "^1.60.0"
+    "@playwright/test": "^1.66.1"
   }
 }

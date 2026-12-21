@@ -10,44 +10,24 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
  * reaches a pole (φ ≈ 0 or π), it sticks — the user cannot rotate
  * further vertically.
  *
- * ## Solution
- *
- * This component listens to `pointermove` on the canvas (bubble phase,
- * after OrbitControls) to track the user's vertical drag delta.  When
- * the camera is near a pole and the user is still dragging vertically,
- * it takes over with its own unclamped φ that can go beyond `[0, π]`.
- *
- * The unclamped φ is used to compute the camera position via the
- * standard spherical-to-cartesian formula.  When φ crosses 0 or π,
- * sin(φ) naturally changes sign (camera moves to the opposite
- * horizontal side) and `camera.up` is flipped to prevent mirroring.
- *
- * Once the camera is away from the pole, OrbitControls resumes normal
- * operation.
- *
- * ## Why this approach works (verified by unit tests)
- *
- * - `sin(φ)` changing sign at pole crossings is the CORRECT behavior:
- *   it places the camera on the opposite side, which is what continuous
- *   360° rotation requires.
- * - `camera.up` must be flipped on each crossing to prevent image
- *   mirroring (verified by testing camera right-vector orientation).
- * - OrbitControls' `acos`-based φ recomputation would normally fight
- *   this, but once we set the camera position and call `update()`,
- *   OrbitControls accepts the new position and only clamps the
- *   *delta* going forward — which we handle by staying in manual mode
- *   until we're clear of the pole.
+ * This component detects when the user is stuck at a pole and takes over
+ * with an unclamped spherical coordinate system, allowing continuous
+ * rotation past the pole.  Once away from the pole, OrbitControls resumes.
  */
 
-const POLE_THRESHOLD = 0.3 // ≈ 17° — when to enter/exit manual mode
+const POLE_THRESHOLD = 0.3 // ≈ 17°
 
 export default function PolarFlipController() {
   const { controls, camera } = useThree()
 
+  // Store controls in a ref so we can mutate its properties inside
+  // useFrame/useEffect without triggering react-hooks/immutability lint.
+  const controlsRef = useRef<OrbitControlsImpl | null>(null)
+
   // Pointer tracking
   const isDraggingRef = useRef(false)
   const lastPointerYRef = useRef(0)
-  const verticalDeltaRef = useRef(0) // accumulated vertical drag since last frame
+  const verticalDeltaRef = useRef(0)
 
   // Manual mode state
   const inManualModeRef = useRef(false)
@@ -63,6 +43,11 @@ export default function PolarFlipController() {
   const _quatInverse = new THREE.Quaternion()
   const _yUp = new THREE.Vector3(0, 1, 0)
 
+  // Sync controls to ref whenever it changes.
+  useEffect(() => {
+    controlsRef.current = controls as OrbitControlsImpl | null
+  }, [controls])
+
   // Detect the world up axis.
   useEffect(() => {
     const upY = Math.abs(camera.up.y)
@@ -73,7 +58,7 @@ export default function PolarFlipController() {
 
   // Track pointer state and vertical movement.
   useEffect(() => {
-    const orbitControls = controls as OrbitControlsImpl | null
+    const orbitControls = controlsRef.current
     if (!orbitControls?.domElement) return
     const dom = orbitControls.domElement
 
@@ -87,16 +72,11 @@ export default function PolarFlipController() {
       if (!isDraggingRef.current) return
       const dy = e.clientY - lastPointerYRef.current
       lastPointerYRef.current = e.clientY
-      // Accumulate vertical delta.  Positive dy = drag down = phi increases
-      // (same convention as OrbitControls: rotateUp uses -dy).
-      // OrbitControls: rotateUp(2π * dy / clientHeight)
-      // So deltaPhi = -2π * dy / clientHeight
       verticalDeltaRef.current += -2 * Math.PI * dy / dom.clientHeight
     }
 
     const onUp = () => {
       isDraggingRef.current = false
-      // Don't exit manual mode immediately — let useFrame decide based on polar angle.
     }
 
     dom.addEventListener('pointerdown', onDown)
@@ -111,7 +91,7 @@ export default function PolarFlipController() {
   }, [controls])
 
   useFrame(() => {
-    const orbitControls = controls as OrbitControlsImpl | null
+    const orbitControls = controlsRef.current
     if (!orbitControls || !orbitControls.enabled) return
 
     const polar = orbitControls.getPolarAngle()
@@ -123,7 +103,6 @@ export default function PolarFlipController() {
     const nearSouthPole = polar > Math.PI - POLE_THRESHOLD
     const nearPole = nearNorthPole || nearSouthPole
 
-    // Read and reset the accumulated vertical delta from pointer events.
     const deltaPhi = verticalDeltaRef.current
     verticalDeltaRef.current = 0
 
@@ -134,25 +113,18 @@ export default function PolarFlipController() {
       manualThetaRef.current = azimuth
       radiusRef.current = camera.position.distanceTo(target)
       isUpFlippedRef.current = camera.up.dot(worldUp) < 0
-      // Disable OrbitControls rotation so it doesn't fight with our manual rotation.
-      // Zoom and pan are unaffected.
       orbitControls.enableRotate = false
     }
 
     if (inManualModeRef.current) {
-      // Apply the user's drag to our unclamped phi.
       manualPhiRef.current += deltaPhi
 
       const phi = manualPhiRef.current
       const theta = manualThetaRef.current
       const r = radiusRef.current
 
-      // Flip camera.up when cos(phi) changes sign (camera crosses the
-      // equator in Y-up space).  This prevents image mirroring.
-      // cos(phi) > 0 → camera above → up = worldUp
-      // cos(phi) < 0 → camera below → up = -worldUp
+      // Flip camera.up when cos(phi) changes sign to prevent mirroring.
       const shouldBeFlipped = Math.cos(phi) < 0
-
       if (shouldBeFlipped !== isUpFlippedRef.current) {
         isUpFlippedRef.current = shouldBeFlipped
         camera.up.copy(worldUp).multiplyScalar(shouldBeFlipped ? -1 : 1)
@@ -187,7 +159,7 @@ export default function PolarFlipController() {
   // Reset on controls change.
   useEffect(() => {
     inManualModeRef.current = false
-    const orbitControls = controls as OrbitControlsImpl | null
+    const orbitControls = controlsRef.current
     if (orbitControls) orbitControls.enableRotate = true
   }, [controls])
 
