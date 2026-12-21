@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.15.0](https://github.com/YOUR_ORG/3d_viewer_electron/compare/v1.14.0...v1.15.0) (2026-12-21)
+
+
+### Features
+
+* add history record deletion and free 360 vertical camera rotation ([a7decc3](https://github.com/YOUR_ORG/3d_viewer_electron/commits/a7decc3758a08353db5c59a45c8b85bf505984d7))
+* **fai:** e2e dynamic [@faicad](https://github.com/faicad) lib loading + registry deps ([31494e3](https://github.com/YOUR_ORG/3d_viewer_electron/commits/31494e3772b79a8ab9d47f4deeb419dbe1b86bec))
+* **fai:** upgrade @faicad/faijs to 0.49.1 and bundle dynamic libs locally ([a7e3b00](https://github.com/YOUR_ORG/3d_viewer_electron/commits/a7e3b003a5f307f05cb25a71a2528071ae3f332b))
+* **pages:** DOCS_BASE env for /docs/viewer/ deploy; withBase beian icon; dockerignore allowlist ([e204491](https://github.com/YOUR_ORG/3d_viewer_electron/commits/e204491b846f4ef080941462f6feb934e5a34660))
+* **viewer:** support opening single .fai.js model scripts ([9f6add5](https://github.com/YOUR_ORG/3d_viewer_electron/commits/9f6add54de560835064b2ab98f72488736894f45))
+
+
+### Bug Fixes
+
+* externalize missing faijs-all deps for win build ([7f20ba9](https://github.com/YOUR_ORG/3d_viewer_electron/commits/7f20ba985283eff71583dbc440bf9c67ab1c5827))
+* resolve CI lint errors and upgrade Playwright for ubuntu 26.04 ([4d19a5e](https://github.com/YOUR_ORG/3d_viewer_electron/commits/4d19a5eaf678a72c3f81fefa584c2467404dd35d))
+* rewrite PolarFlipController to prevent jitter at poles ([c1fa01f](https://github.com/YOUR_ORG/3d_viewer_electron/commits/c1fa01f9c4af02d6b601f1d852524beccdb323ec))
+* rewrite PolarFlipController with unclamped spherical coords ([ba8922e](https://github.com/YOUR_ORG/3d_viewer_electron/commits/ba8922e765c828c4764a330e11dbec818284313b))
+* skip fai format in jsdom test (requires WASM, tested in node env) ([5abb80e](https://github.com/YOUR_ORG/3d_viewer_electron/commits/5abb80ef5c3558e8ba804586d2ab5286c52e6cef))
+* update Box.fai.js fixture for faijs 0.51.5 API and add @faicad/faijs as devDependency ([d6dc489](https://github.com/YOUR_ORG/3d_viewer_electron/commits/d6dc489006f4dc12ccde3a930733cd4609f325bd))
+* use unclamped spherical coords for 360 vertical rotation ([ca7d6df](https://github.com/YOUR_ORG/3d_viewer_electron/commits/ca7d6dfa6a3573e3472d3acfc3265d1638cfa00d))
+
+
+### Code Refactoring
+
+* migrate from individual [@faicad](https://github.com/faicad) sub-packages to @faicad/faijs-all umbrella ([fae3645](https://github.com/YOUR_ORG/3d_viewer_electron/commits/fae3645d92c7220704a23378b9af526ee340a02f))
+
 ## [1.14.0](https://github.com/YOUR_ORG/3d_viewer_electron/compare/v1.13.1...v1.14.0) (2026-10-04)
 
 
