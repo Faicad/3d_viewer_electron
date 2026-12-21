@@ -29,6 +29,7 @@ const SKIP_FORMATS: Set<FormatId> = new Set([
   'usdz',  // needs complex texture/image loading in USDComposer
   'svg',   // 2D vector format — uses SvgWorkspace (Canvas 2D), not loadFormat()
   'dxf',   // 2D CAD format — converted to SVG via dxf-to-svg, not loadFormat()
+  'fai',   // needs OCCT/manifold WASM — tested in fai-loading.test.ts (node env)
 ])
 
 interface FixtureEntry {
