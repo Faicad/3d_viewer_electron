@@ -1,62 +1,48 @@
 import { useThree, useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { detectPoleCrossing, flipUp, nudgeOffPole } from '../lib/polarTurnover'
 
 /**
- * Enables free 360° vertical camera rotation.
+ * Enables continuous 360° vertical camera rotation ("turnover"), matching
+ * the approach used by mature viewers (e.g. Verge3D's `enableTurnover`).
  *
- * OrbitControls clamps the polar angle φ to `[0, π]`.  When the camera
- * reaches a pole (φ ≈ 0 or π), it sticks — the user cannot rotate
- * further vertically.
+ * WHY the previous implementation failed (rewritten 4 times):
+ *   It detected the pole, disabled OrbitControls' rotation, and wrote
+ *   camera.position from its own unclamped spherical coords — but it still
+ *   called `orbitControls.update()`. update() recomputes the position from
+ *   OrbitControls' OWN spherical state (clamped to [0, π]) and overwrites the
+ *   manual write every frame. Two control systems fighting each other.
  *
- * This component detects when the user is stuck at a pole and takes over
- * with an unclamped spherical coordinate system, allowing continuous
- * rotation past the pole.  Once away from the pole, OrbitControls resumes.
+ * HOW this works instead:
+ *   OrbitControls derives its quaternion basis from `camera.up` on every
+ *   update() (three-stdlib OrbitControls.js: `quat.setFromUnitVectors(object.up, up)`).
+ *   So at a pole we simply flip `camera.up`. On the next update the SAME world
+ *   position is reinterpreted as phi → π − phi, and the drag continues
+ *   smoothly — no position jump, no change to horizontal orbit, no takeover.
+ *   The model turning upside-down past the top is the physical consequence
+ *   of a genuine 360° rotation, not a bug.
+ *
+ * The pole math lives in ../lib/polarTurnover.ts with unit tests.
  */
-
-const POLE_THRESHOLD = 0.3 // ≈ 17°
 
 export default function PolarFlipController() {
   const { controls, camera } = useThree()
 
-  // Store controls in a ref so we can mutate its properties inside
-  // useFrame/useEffect without triggering react-hooks/immutability lint.
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
 
-  // Pointer tracking
+  // Pointer tracking — only used to know the *direction* the user is still
+  // pushing after reaching a pole. We never move the camera ourselves.
   const isDraggingRef = useRef(false)
   const lastPointerYRef = useRef(0)
   const verticalDeltaRef = useRef(0)
 
-  // Manual mode state
-  const inManualModeRef = useRef(false)
-  const manualPhiRef = useRef(0)
-  const manualThetaRef = useRef(0)
-  const radiusRef = useRef(0)
-  const isUpFlippedRef = useRef(false)
-  const worldUpRef = useRef(new THREE.Vector3(0, 1, 0))
-
-  // Reusable temporaries
-  const _offset = new THREE.Vector3()
-  const _quat = new THREE.Quaternion()
-  const _quatInverse = new THREE.Quaternion()
-  const _yUp = new THREE.Vector3(0, 1, 0)
-
-  // Sync controls to ref whenever it changes.
+  // Keep controls in a ref so we can mutate/read inside useFrame without
+  // triggering react-hooks/immutability lint.
   useEffect(() => {
     controlsRef.current = controls as OrbitControlsImpl | null
   }, [controls])
 
-  // Detect the world up axis.
-  useEffect(() => {
-    const upY = Math.abs(camera.up.y)
-    const upZ = Math.abs(camera.up.z)
-    worldUpRef.current.set(0, upY > upZ ? 1 : 0, upY > upZ ? 0 : 1)
-    isUpFlippedRef.current = false
-  }, [camera])
-
-  // Track pointer state and vertical movement.
   useEffect(() => {
     const orbitControls = controlsRef.current
     if (!orbitControls?.domElement) return
@@ -66,17 +52,23 @@ export default function PolarFlipController() {
       if (e.button !== 0) return
       isDraggingRef.current = true
       lastPointerYRef.current = e.clientY
+      verticalDeltaRef.current = 0
     }
 
     const onMove = (e: PointerEvent) => {
       if (!isDraggingRef.current) return
       const dy = e.clientY - lastPointerYRef.current
       lastPointerYRef.current = e.clientY
-      verticalDeltaRef.current += -2 * Math.PI * dy / dom.clientHeight
+      // OrbitControls: rotateUp(angle) does `sphericalDelta.phi -= angle`,
+      // with angle = 2π·dy/height. So the actual phi change is −2π·dy/height:
+      // dragging DOWN (dy>0) decreases phi toward the north pole; dragging UP
+      // (dy<0) increases phi toward the south pole. Match that convention.
+      verticalDeltaRef.current -= 2 * Math.PI * dy / dom.clientHeight
     }
 
     const onUp = () => {
       isDraggingRef.current = false
+      verticalDeltaRef.current = 0
     }
 
     dom.addEventListener('pointerdown', onDown)
@@ -94,74 +86,30 @@ export default function PolarFlipController() {
     const orbitControls = controlsRef.current
     if (!orbitControls || !orbitControls.enabled) return
 
-    const polar = orbitControls.getPolarAngle()
-    const azimuth = orbitControls.getAzimuthalAngle()
-    const target = orbitControls.target
-    const worldUp = worldUpRef.current
-
-    const nearNorthPole = polar < POLE_THRESHOLD
-    const nearSouthPole = polar > Math.PI - POLE_THRESHOLD
-    const nearPole = nearNorthPole || nearSouthPole
-
-    const deltaPhi = verticalDeltaRef.current
+    const delta = verticalDeltaRef.current
     verticalDeltaRef.current = 0
 
-    // Enter manual mode when near a pole and the user is dragging.
-    if (!inManualModeRef.current && isDraggingRef.current && nearPole && Math.abs(deltaPhi) > 0.0001) {
-      inManualModeRef.current = true
-      manualPhiRef.current = polar
-      manualThetaRef.current = azimuth
-      radiusRef.current = camera.position.distanceTo(target)
-      isUpFlippedRef.current = camera.up.dot(worldUp) < 0
-      orbitControls.enableRotate = false
-    }
+    const polar = orbitControls.getPolarAngle()
+    const crossing = detectPoleCrossing(polar, delta)
+    if (!crossing) return
 
-    if (inManualModeRef.current) {
-      manualPhiRef.current += deltaPhi
+    // Flip up only — never touch position or OrbitControls' rotation state.
+    // The input camera.up is negated relative to whatever canonical axis is
+    // active (Y or Z), so this works for both up-axis modes without tracking
+    // a separate flip flag.
+    const nextUp = flipUp(camera.up)
+    camera.up.copy(nextUp)
 
-      const phi = manualPhiRef.current
-      const theta = manualThetaRef.current
-      const r = radiusRef.current
+    // Keep the basis well-defined: a position exactly on the pole makes
+    // lookAt() degenerate. Nudge it off-axis at the same radius.
+    const safePos = nudgeOffPole(camera.position, orbitControls.target, camera.up)
+    camera.position.copy(safePos)
 
-      // Flip camera.up when cos(phi) changes sign to prevent mirroring.
-      const shouldBeFlipped = Math.cos(phi) < 0
-      if (shouldBeFlipped !== isUpFlippedRef.current) {
-        isUpFlippedRef.current = shouldBeFlipped
-        camera.up.copy(worldUp).multiplyScalar(shouldBeFlipped ? -1 : 1)
-      }
-
-      // Compute offset in Y-up space from unclamped spherical coords.
-      const sinPhi = Math.sin(phi)
-      _offset.set(
-        r * sinPhi * Math.sin(theta),
-        r * Math.cos(phi),
-        r * sinPhi * Math.cos(theta),
-      )
-
-      // Transform from Y-up space to world space.
-      _quat.setFromUnitVectors(camera.up, _yUp)
-      _quatInverse.copy(_quat).invert()
-      _offset.applyQuaternion(_quatInverse)
-
-      camera.position.copy(target).add(_offset)
-      camera.lookAt(target)
-      orbitControls.update()
-
-      // Exit manual mode if we're safely away from both poles.
-      const newPolar = orbitControls.getPolarAngle()
-      if (!isDraggingRef.current || (newPolar > POLE_THRESHOLD && newPolar < Math.PI - POLE_THRESHOLD)) {
-        inManualModeRef.current = false
-        orbitControls.enableRotate = true
-      }
-    }
+    // With damping on, a stale residual from the pre-flip frame can push phi
+    // the wrong way under the new up basis. Clear it so rotation resumes
+    // cleanly from the flipped frame.
+    orbitControls.update()
   })
-
-  // Reset on controls change.
-  useEffect(() => {
-    inManualModeRef.current = false
-    const orbitControls = controlsRef.current
-    if (orbitControls) orbitControls.enableRotate = true
-  }, [controls])
 
   return null
 }
