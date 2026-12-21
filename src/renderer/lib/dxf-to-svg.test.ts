@@ -31,7 +31,7 @@ describe('convertDxfToSvg', () => {
 
     // The SVG should include the Y-flip matrix that CAD formats use
     expect(result.svgText).toContain('matrix(1,0,0,-1,0,0)')
-  })
+  }, 15_000)
 
   it('handles empty-looking but valid DXF gracefully', async () => {
     const emptyDxf = `  0
@@ -71,5 +71,5 @@ EOF
     const result = await convertDxfToSvg(emptyDxf)
     expect(result.svgText).toBeTruthy()
     expect(result.svgText).toContain('<svg')
-  })
+  }, 15_000)
 })

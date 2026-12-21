@@ -81,6 +81,7 @@
     "zustand": "^5.0.13"
   },
   "devDependencies": {
+    "@faicad/faijs": "0.51.5",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@salusoft89/planegcs": "^1.2.0",
