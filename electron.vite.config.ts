@@ -85,14 +85,12 @@ export default defineConfig({
         input: {
           index: path.resolve(__dirname, 'src/renderer/index.html')
         },
-        // @faicad/faijs-all and @faicad/faijs reference several packages that
-        // are not declared in their package.json (clipper-lib, @faicad/smlib-wasm,
-        // brepkit-wasm) or are only used by CAM/BREP subsystems the viewer never
-        // invokes.  Externalising them prevents Rollup from failing the build;
-        // at runtime these modules are never reached because the viewer only
-        // loads models (no toolpath generation, no BREP kernel, etc.).
+        // @faicad/faijs references @faicad/smlib-wasm and brepkit-wasm
+        // which are not declared in its package.json.  These modules are
+        // only used by BREP kernel subsystems the viewer never invokes.
+        // Externalising them prevents Rollup from failing the build;
+        // at runtime they are never reached.
         external: [
-          'clipper-lib',
           '@faicad/smlib-wasm',
           'brepkit-wasm',
         ]

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@faicad/faijs-all':
-        specifier: 0.51.3
-        version: 0.51.3(occt-wasm@5.24.1)
+        specifier: 0.51.5
+        version: 0.51.5(occt-wasm@5.24.1)
       '@linkiez/dxf-renew':
         specifier: ^7.4.5
         version: 7.4.5
@@ -615,8 +615,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@faicad/faijs-all@0.51.3':
-    resolution: {integrity: sha512-y0UF298CueTYvPGQzMsdOrQ8Afr5VUPvT5kkzUc+QzuMNj42SziX+B/K2SLn0u1Y3q7B28PpGbs3RSldlRHx6Q==}
+  '@faicad/faijs-all@0.51.5':
+    resolution: {integrity: sha512-e7ljspruvLtiIaX6+7DfjHkMyWPdCMHgtgC7uTNS/adD2V784RIt+z6aPQr/E5itmnqfNBo0S+gG3+cBLyVD4Q==}
     hasBin: true
 
   '@faicad/faijs@0.51.3':
@@ -2073,6 +2073,9 @@ packages:
 
   class-variance-authority@0.7.1:
     resolution: {integrity: sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg==}
+
+  clipper-lib@6.4.2:
+    resolution: {integrity: sha512-knglhjQX5ihNj/XCIs6zCHrTemdvHY3LPZP9XB2nq2/3igyYMFueFXtfp84baJvEE+f8pO1ZS4UVeEgmLnAprQ==}
 
   cliui@7.0.4:
     resolution: {integrity: sha512-OcRE68cOsVMXp1Yvonl/fzkQOyjLSu/8bhPDfQt0e0/Eb283TKP20Fs2MqoPsr9SwA595rRCA+QMzYc9nBP+JQ==}
@@ -4778,9 +4781,10 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.2.0
 
-  '@faicad/faijs-all@0.51.3(occt-wasm@5.24.1)':
+  '@faicad/faijs-all@0.51.5(occt-wasm@5.24.1)':
     dependencies:
       '@faicad/faijs': 0.51.3(occt-wasm@5.24.1)
+      clipper-lib: 6.4.2
     transitivePeerDependencies:
       - occt-wasm
 
@@ -6197,6 +6201,8 @@ snapshots:
   class-variance-authority@0.7.1:
     dependencies:
       clsx: 2.1.1
+
+  clipper-lib@6.4.2: {}
 
   cliui@7.0.4:
     dependencies:
