@@ -134,6 +134,9 @@ export default function PolarFlipController() {
       manualThetaRef.current = azimuth
       radiusRef.current = camera.position.distanceTo(target)
       isUpFlippedRef.current = camera.up.dot(worldUp) < 0
+      // Disable OrbitControls rotation so it doesn't fight with our manual rotation.
+      // Zoom and pan are unaffected.
+      orbitControls.enableRotate = false
     }
 
     if (inManualModeRef.current) {
@@ -144,40 +147,13 @@ export default function PolarFlipController() {
       const theta = manualThetaRef.current
       const r = radiusRef.current
 
-      // Detect pole crossing: phi went below 0 or above π.
-      // On each crossing, flip camera.up to prevent image mirroring.
-      const prevUpFlipped = isUpFlippedRef.current
-
-      // Determine if we should be flipped based on how many times we've crossed.
-      // Each crossing toggles the flip state.
-      // We detect crossing by checking: did cos(phi) change sign relative
-      // to the "expected" (non-crossed) value?
-      //
-      // Simpler: count how many times phi has crossed 0 or π from the
-      // starting polar value.  But that's complex.
-      //
-      // Simplest: the correct flip state is determined by whether the
-      // total rotation has brought us to the "other side".
-      // If the starting phi was in [0, π/2] (northern hemisphere) and
-      // we've rotated past 0, we're now in the "flipped" region.
-      //
-      // Actually, the correct approach is simpler than I thought:
-      // We just check whether the view direction (from camera to target)
-      // and the world up are on the same side.  If the camera is looking
-      // from above (dot > 0), up should NOT be flipped.  If from below
-      // (dot < 0), up SHOULD be flipped.
-
-      _offset.copy(camera.position).sub(target)
-      // But we haven't set the new position yet... compute from phi.
-      // cos(phi) > 0 means camera is in the "upper" hemisphere relative
-      // to the up axis used in spherical coords.
-      //
-      // In Y-up space: y = r * cos(phi)
-      // cos(phi) > 0 → y > 0 → camera is above → up should match worldUp
-      // cos(phi) < 0 → y < 0 → camera is below → up should be flipped
+      // Flip camera.up when cos(phi) changes sign (camera crosses the
+      // equator in Y-up space).  This prevents image mirroring.
+      // cos(phi) > 0 → camera above → up = worldUp
+      // cos(phi) < 0 → camera below → up = -worldUp
       const shouldBeFlipped = Math.cos(phi) < 0
 
-      if (shouldBeFlipped !== prevUpFlipped) {
+      if (shouldBeFlipped !== isUpFlippedRef.current) {
         isUpFlippedRef.current = shouldBeFlipped
         camera.up.copy(worldUp).multiplyScalar(shouldBeFlipped ? -1 : 1)
       }
@@ -203,6 +179,7 @@ export default function PolarFlipController() {
       const newPolar = orbitControls.getPolarAngle()
       if (!isDraggingRef.current || (newPolar > POLE_THRESHOLD && newPolar < Math.PI - POLE_THRESHOLD)) {
         inManualModeRef.current = false
+        orbitControls.enableRotate = true
       }
     }
   })
@@ -210,6 +187,8 @@ export default function PolarFlipController() {
   // Reset on controls change.
   useEffect(() => {
     inManualModeRef.current = false
+    const orbitControls = controls as OrbitControlsImpl | null
+    if (orbitControls) orbitControls.enableRotate = true
   }, [controls])
 
   return null
