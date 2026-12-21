@@ -96,7 +96,10 @@ function extractZip(zipPath, destDir) {
   const result = spawnSync('powershell', [
     '-NoProfile', '-NonInteractive', '-Command',
     `Expand-Archive -Path '${zipPath}' -DestinationPath '${destDir}' -Force`
-  ], { stdio: 'pipe', timeout: 60000 });
+  ], { stdio: 'pipe', timeout: 120000 });
+  if (result.status !== 0) {
+    console.error('[ensure-electron] extraction stderr:', result.stderr?.toString().trim());
+  }
   return result.status === 0;
 }
 
@@ -172,6 +175,21 @@ async function ensureElectronBinary() {
   if (isInstalled(electronDir, version)) {
     console.log('[ensure-electron] installation verified');
   } else {
+    // Diagnostic: list dist directory to help diagnose
+    try {
+      const files = readdirSync(distDir);
+      console.error(`[ensure-electron] dist dir contents: ${files.join(', ')}`);
+      const versionPath = join(distDir, 'version');
+      if (existsSync(versionPath)) {
+        console.error(`[ensure-electron] dist/version = "${readFileSync(versionPath, 'utf-8').trim()}" (expected "${version}")`);
+      } else {
+        console.error('[ensure-electron] dist/version file not found');
+      }
+      const exePath = join(distDir, getPlatformPath());
+      console.error(`[ensure-electron] dist/${getPlatformPath()} exists: ${existsSync(exePath)}`);
+    } catch (e) {
+      console.error(`[ensure-electron] dist dir not accessible: ${e}`);
+    }
     console.error('[ensure-electron] installation verification failed');
     process.exit(1);
   }
