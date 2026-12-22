@@ -1,29 +1,29 @@
 import { useThree, useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { detectPoleCrossing, flipUp, nudgeOffPole } from '../lib/polarTurnover'
+import { applyPoleTurnover } from '../lib/polarTurnover'
 
 /**
  * Enables continuous 360° vertical camera rotation ("turnover"), matching
  * the approach used by mature viewers (e.g. Verge3D's `enableTurnover`).
  *
- * WHY the previous implementation failed (rewritten 4 times):
- *   It detected the pole, disabled OrbitControls' rotation, and wrote
- *   camera.position from its own unclamped spherical coords — but it still
- *   called `orbitControls.update()`. update() recomputes the position from
- *   OrbitControls' OWN spherical state (clamped to [0, π]) and overwrites the
- *   manual write every frame. Two control systems fighting each other.
+ * HOW this works (verified in the real app — see ../lib/polarTurnover.ts):
+ *   OrbitControls clamps phi into [1e-6, π − 1e-6] and re-derives its basis
+ *   from `camera.up` on every `update()`. So we let the camera physically
+ *   reach a pole, and ONLY THEN flip `camera.up` and mirror the position's
+ *   tiny perpendicular offset across the pole axis. The next `update()` reads
+ *   the same physical point in the flipped basis (phi' = π − phi,
+ *   theta' = theta + π); the 180° lookAt roll from the flipped up cancels the
+ *   roll of crossing the meridian, so the orientation is continuous and the
+ *   continued drag descends the opposite side of the pole.
  *
- * HOW this works instead:
- *   OrbitControls derives its quaternion basis from `camera.up` on every
- *   update() (three-stdlib OrbitControls.js: `quat.setFromUnitVectors(object.up, up)`).
- *   So at a pole we simply flip `camera.up`. On the next update the SAME world
- *   position is reinterpreted as phi → π − phi, and the drag continues
- *   smoothly — no position jump, no change to horizontal orbit, no takeover.
- *   The model turning upside-down past the top is the physical consequence
- *   of a genuine 360° rotation, not a bug.
+ *   Flipping while still away from the pole snaps the whole view 180° in one
+ *   frame and reverses the drag direction (bounces back down the same side);
+ *   that was the bug in the previous implementation.
  *
- * The pole math lives in ../lib/polarTurnover.ts with unit tests.
+ *   This runs in the default useFrame priority (after the OrbitControls
+ *   update at -1) and does NOT call update() itself: an extra update() in the
+ *   flip frame would apply the damping delta a second time.
  */
 
 export default function PolarFlipController() {
@@ -32,7 +32,7 @@ export default function PolarFlipController() {
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
 
   // Pointer tracking — only used to know the *direction* the user is still
-  // pushing after reaching a pole. We never move the camera ourselves.
+  // pushing at the pole. We never move the camera ourselves.
   const isDraggingRef = useRef(false)
   const lastPointerYRef = useRef(0)
   const verticalDeltaRef = useRef(0)
@@ -89,26 +89,12 @@ export default function PolarFlipController() {
     const delta = verticalDeltaRef.current
     verticalDeltaRef.current = 0
 
-    const polar = orbitControls.getPolarAngle()
-    const crossing = detectPoleCrossing(polar, delta)
-    if (!crossing) return
-
-    // Flip up only — never touch position or OrbitControls' rotation state.
-    // The input camera.up is negated relative to whatever canonical axis is
-    // active (Y or Z), so this works for both up-axis modes without tracking
-    // a separate flip flag.
-    const nextUp = flipUp(camera.up)
-    camera.up.copy(nextUp)
-
-    // Keep the basis well-defined: a position exactly on the pole makes
-    // lookAt() degenerate. Nudge it off-axis at the same radius.
-    const safePos = nudgeOffPole(camera.position, orbitControls.target, camera.up)
-    camera.position.copy(safePos)
-
-    // With damping on, a stale residual from the pre-flip frame can push phi
-    // the wrong way under the new up basis. Clear it so rotation resumes
-    // cleanly from the flipped frame.
-    orbitControls.update()
+    applyPoleTurnover(
+      camera,
+      orbitControls.target,
+      orbitControls.getPolarAngle(),
+      delta,
+    )
   })
 
   return null

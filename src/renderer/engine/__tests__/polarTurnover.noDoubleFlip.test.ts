@@ -2,17 +2,21 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { OrbitControls } from 'three-stdlib'
-import { flipUp, canonicalUp, detectPoleCrossing, nudgeOffPole, POLE_THRESHOLD } from '../lib/polarTurnover'
+import {
+  applyPoleTurnover,
+  canonicalUp,
+  detectPoleCrossing,
+  POLE_THRESHOLD,
+} from '../lib/polarTurnover'
 
 /**
- * Guards against double-flip jitter: after flipping at a pole, the SAME drag
- * direction must NOT be detected as a crossing again on the following frames.
- * If it were, the camera would flip back and forth every frame at the pole.
+ * Guards against double-flip jitter: after crossing a pole the SAME drag
+ * direction must NOT be detected as reaching the other pole on the next
+ * frames. If it were, the camera would flip back and forth at the pole.
  *
- * Key fact: after flipping up, the same world position reads as phi ≈ π−φ.
- * The user's continuing drag now moves phi AWAY from the new pole, so
- * detectPoleCrossing (which requires |phi−pole| < threshold AND pushing
- * further into the pole) must return null.
+ * After the flip the camera sits near phi = π (north flip) in the new basis.
+ * The user keeps pushing with delta < 0, which DEcreases phi — away from π.
+ * A 'south' flip requires delta > 0, so nothing re-triggers.
  */
 
 function makeDom(): HTMLElement {
@@ -23,61 +27,67 @@ function makeDom(): HTMLElement {
 }
 
 describe('turnover does not double-flip', () => {
-  it('no repeated crossing while continuing the drag after a north flip', () => {
+  it('north flip then continued downward drag (delta < 0) does not re-trigger', () => {
     const dom = makeDom()
     document.body.appendChild(dom)
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000)
     camera.up.copy(canonicalUp('y'))
-    camera.position.set(0.05, 10, 0)
+    camera.position.set(0, 10, 0) // on the north pole (+Y)
     const controls = new OrbitControls(camera, dom)
     controls.target.set(0, 0, 0)
     controls.enableDamping = false
+    controls.update() // makeSafe puts phi at 1e-6
+
+    const delta = -0.02 // pushing toward / past the north pole
+    const polar = controls.getPolarAngle()
+    expect(polar).toBeLessThan(POLE_THRESHOLD)
+
+    expect(applyPoleTurnover(camera, controls.target, polar, delta)).toBe('north')
     controls.update()
 
-    // North crossing with an upward push (delta < 0).
-    const delta = -0.02
-    expect(detectPoleCrossing(controls.getPolarAngle(), delta)).toBe('north')
-
-    camera.up.copy(flipUp(camera.up))
-    camera.position.copy(nudgeOffPole(camera.position, controls.target, camera.up))
-    controls.update()
-
-    // Now near the south pole in the flipped frame. The continuing push is
-    // still toward decreasing phi — moving away from the south pole.
+    // In the flipped basis the same position now reads near the SOUTH pole (phi ≈ π).
     const phiAfter = controls.getPolarAngle()
     expect(phiAfter).toBeGreaterThan(Math.PI - POLE_THRESHOLD)
+
+    // The same delta (negative) no longer counts as pushing into the south pole.
     expect(detectPoleCrossing(phiAfter, delta)).toBeNull()
 
-    // Simulate the drag continuing: phi decreases away from the pole.
+    // Continued drag decreases phi — away from π, down the far side.
     controls.setPolarAngle(phiAfter - 0.4)
     const phiMoved = controls.getPolarAngle()
-    expect(phiMoved).toBeLessThan(phiAfter)
+    expect(phiMoved).toBeLessThan(phiAfter - 0.35)
     expect(detectPoleCrossing(phiMoved, delta)).toBeNull()
   })
 
-  it('south flip then continuing drag does not re-trigger', () => {
+  it('south flip then continued upward drag (delta > 0) does not re-trigger', () => {
     const dom = makeDom()
     document.body.appendChild(dom)
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000)
     camera.up.copy(canonicalUp('y'))
-    camera.position.set(0.05, -10, 0) // south pole
+    camera.position.set(0, -10, 0) // south pole (−Y)
     const controls = new OrbitControls(camera, dom)
     controls.target.set(0, 0, 0)
     controls.enableDamping = false
     controls.update()
 
-    // South crossing with a downward push (delta > 0 increases phi).
-    const delta = 0.02
-    expect(controls.getPolarAngle()).toBeGreaterThan(Math.PI - POLE_THRESHOLD)
-    expect(detectPoleCrossing(controls.getPolarAngle(), delta)).toBe('south')
+    const delta = 0.02 // pushing toward / past the south pole
+    const polar = controls.getPolarAngle()
+    expect(polar).toBeGreaterThan(Math.PI - POLE_THRESHOLD)
 
-    camera.up.copy(flipUp(camera.up))
-    camera.position.copy(nudgeOffPole(camera.position, controls.target, camera.up))
+    expect(applyPoleTurnover(camera, controls.target, polar, delta)).toBe('south')
     controls.update()
 
+    // In the flipped basis the same position now reads near the NORTH pole.
     const phiAfter = controls.getPolarAngle()
     expect(phiAfter).toBeLessThan(POLE_THRESHOLD)
-    // Continuing downward push (delta > 0) increases phi away from north pole.
+
+    // The same delta (positive) no longer counts as pushing into the north pole.
     expect(detectPoleCrossing(phiAfter, delta)).toBeNull()
+
+    // Continued drag increases phi — away from 0, down the far side.
+    controls.setPolarAngle(phiAfter + 0.4)
+    const phiMoved = controls.getPolarAngle()
+    expect(phiMoved).toBeGreaterThan(phiAfter + 0.35)
+    expect(detectPoleCrossing(phiMoved, delta)).toBeNull()
   })
 })
