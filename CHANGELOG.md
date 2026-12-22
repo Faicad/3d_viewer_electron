@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.15.1](https://github.com/YOUR_ORG/3d_viewer_electron/compare/v1.15.0...v1.15.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* enable continuous 360-degree vertical camera rotation via up-vector turnover ([72787a4](https://github.com/YOUR_ORG/3d_viewer_electron/commits/72787a46d2933c55065a5bf7040cb0fca3c3517f))
+* make vertical 360-degree camera turnover continuous at the poles ([15fbb27](https://github.com/YOUR_ORG/3d_viewer_electron/commits/15fbb27cce2ac2206b90b214d7a09d2bf14faddf))
+
 ## [1.15.0](https://github.com/YOUR_ORG/3d_viewer_electron/compare/v1.14.0...v1.15.0) (2026-12-21)
 
 
